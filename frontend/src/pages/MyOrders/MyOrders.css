@@ -1,0 +1,67 @@
+.my-orders {
+    margin: 50px 0px;
+    padding: 0 5%;
+}
+
+.my-orders-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.my-orders .container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.my-orders-order {
+    display: grid;
+    grid-template-columns: 0.5fr 2fr 1fr 1fr 2fr 1fr;
+    align-items: center;
+    gap: 30px;
+    font-size: 14px;
+    padding: 10px 20px;
+    color: #454545;
+    border: 1px solid tomato;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+.my-orders-order:hover {
+    background-color: #fff7f5;
+}
+
+.status-dot {
+    color: tomato;
+    margin-right: 5px;
+}
+
+.status-text {
+    font-weight: 500;
+    color: #454545;
+}
+
+.my-orders-order button {
+    border: none;
+    padding: 12px 0px;
+    border-radius: 4px;
+    background-color: #ffe1e1;
+    cursor: pointer;
+    color: #454545;
+    transition: 0.3s;
+}
+
+.my-orders-order button:hover {
+    background-color: #ffbaba;
+}
+
+@media (max-width: 900px) {
+    .my-orders-order {
+        grid-template-columns: 1fr 2fr 1fr;
+        row-gap: 10px;
+        font-size: 12px;
+    }
+}

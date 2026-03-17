@@ -1,0 +1,132 @@
+.admin-login-page {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.admin-login-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--card-bg, #fff);
+  border-radius: var(--radius-md, 12px);
+  box-shadow: var(--shadow-medium, 0 8px 24px rgba(0, 0, 0, 0.08));
+  padding: 32px;
+  border: 1px solid var(--border-subtle, #eee);
+}
+
+.admin-login-header {
+  margin-bottom: 24px;
+}
+
+.admin-login-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--admin-badge-bg, #2d3748);
+  color: var(--admin-badge-text, #fff);
+  margin-bottom: 12px;
+}
+
+.admin-login-badge::before {
+  content: "🔒 ";
+  font-size: 0.85rem;
+}
+
+.admin-login-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary, #1a1a1a);
+  margin: 0 0 8px 0;
+}
+
+.admin-login-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-muted, #666);
+  margin: 0;
+}
+
+.admin-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.admin-login-error {
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.admin-login-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-secondary, #4a4a4a);
+}
+
+.admin-login-input {
+  padding: 12px 14px;
+  border: 1px solid var(--border-muted, #ddd);
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-login-input:focus {
+  outline: none;
+  border-color: var(--admin-badge-bg, #2d3748);
+  box-shadow: 0 0 0 3px rgba(45, 55, 72, 0.1);
+}
+
+.admin-login-input:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.admin-login-submit {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  background: var(--admin-badge-bg, #2d3748);
+  color: var(--admin-badge-text, #fff);
+  cursor: pointer;
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.admin-login-submit:hover:not(:disabled) {
+  background: #1a202c;
+}
+
+.admin-login-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.admin-login-back {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.admin-login-back a {
+  color: var(--accent, #c41e3a);
+}
+
+.admin-login-back a:hover {
+  text-decoration: underline;
+}

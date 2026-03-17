@@ -1,0 +1,107 @@
+/* Container for the entire scanner section */
+.nutrition-scanner-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px;
+    margin: 20px auto;
+    max-width: 600px;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    background-color: #ffffff;
+}
+
+.section-title {
+    color: #333;
+    margin-bottom: 25px;
+    font-size: 1.8rem;
+    font-weight: 600;
+}
+
+/* Container for the webcam or image preview */
+.camera-container {
+    width: 400px;
+    height: 400px;
+    margin-bottom: 20px;
+    border: 4px solid var(--accent, #c41e3a);
+    border-radius: var(--radius-sm, 8px);
+    overflow: hidden;
+}
+
+/* Style for the captured image preview */
+.captured-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Grouping for action buttons */
+.button-group {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+/* Base style for all buttons */
+.action-button {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.3s ease, opacity 0.3s ease;
+}
+
+/* Style for the Capture button */
+.capture-button {
+    background-color: var(--accent, #c41e3a);
+    color: white;
+}
+
+.capture-button:hover:not(:disabled) {
+    background-color: var(--accent-hover, #a01930);
+}
+
+.retake-button {
+    background-color: var(--accent-secondary, #8b2635);
+    color: white;
+}
+
+.retake-button:hover {
+    background-color: var(--accent-hover, #a01930);
+}
+
+/* Disabled button state */
+.action-button:disabled {
+    background-color: #cccccc;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.note {
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+
+/* Media Query for smaller screens (mobile responsiveness) */
+@media (max-width: 500px) {
+   .camera-container {
+        width: 100%; /* Take full width on smaller screens */
+        height: auto;
+        aspect-ratio: 1 / 1; /* Maintain square ratio */
+    }
+   .nutrition-scanner-section {
+        padding: 20px;
+        margin: 10px;
+    }
+   .button-group {
+        flex-direction: column;
+        width: 100%;
+    }
+   .action-button {
+        width: 100%;
+    }
+}

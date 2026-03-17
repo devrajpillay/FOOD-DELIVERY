@@ -1,0 +1,114 @@
+.navbar {
+  width: 100%;
+  padding: 16px 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: white;
+  border-bottom: 1px solid #e8e8e8;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+.navbar .hiccups {
+  width: clamp(120px, 15vw, 160px);
+  height: auto;
+}
+
+.navbar-menu {
+  display: flex;
+  list-style: none;
+  gap: clamp(20px, 3vw, 40px);
+  color: #4a4a4a;
+  font-size: 15px;
+  font-weight: 500;
+  flex: 1;
+  justify-content: center;
+}
+
+.navbar-menu a {
+  padding: 8px 0;
+  position: relative;
+  transition: color 0.2s;
+}
+
+.navbar-menu a::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: #F27905;
+  transition: width 0.3s;
+}
+
+.navbar-menu a:hover {
+  color: #F27905;
+}
+
+.navbar-menu a:hover::after {
+  width: 100%;
+}
+
+.navbar .active {
+  color: #F27905;
+  font-weight: 600;
+}
+
+.navbar .active::after {
+  width: 100%;
+}
+
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.navbar-right img {
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+}
+
+.navbar button {
+  background: white;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a1a;
+  border-radius: 8px;
+  padding: 10px 24px;
+  border: 1.5px solid #F27905;
+  transition: all 0.2s;
+}
+
+.navbar button:hover {
+  background: linear-gradient(135deg, #F29D01, #F27905);
+  color: white;
+  border-color: transparent;
+}
+
+.navbar-search-icon {
+  position: relative;
+}
+
+.navbar-search-icon .dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #F33F18;
+  border-radius: 50%;
+  top: -4px;
+  right: -4px;
+  border: 2px solid white;
+}
+
+@media (max-width: 750px) {
+  .navbar-menu {
+    display: none;
+  }
+}
