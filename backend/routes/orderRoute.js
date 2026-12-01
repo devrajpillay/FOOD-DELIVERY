@@ -5,13 +5,13 @@ import {
   listOrders,
   updateStatus,
 } from "../controllers/orderController.js";
-import authMiddleware from "../middleware/auth.js";
+import authMiddleware, { requireAdmin } from "../middleware/auth.js";
 
 const orderRouter = express.Router();
 
 orderRouter.post("/place", authMiddleware, placeOrder);
 orderRouter.post("/userorders", authMiddleware, userOrders);
-orderRouter.get("/list", listOrders);
-orderRouter.post("/status", updateStatus);
+orderRouter.get("/list", authMiddleware, requireAdmin, listOrders);
+orderRouter.post("/status", authMiddleware, requireAdmin, updateStatus);
 
 export default orderRouter;

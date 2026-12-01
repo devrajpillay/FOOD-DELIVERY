@@ -1,54 +1,28 @@
-// import React from 'react'
 import { useContext } from "react";
-import { assets } from "../../assets/assets";
-import "./FoodItem.css";
+import { Minus, Plus } from "lucide-react";
 import { StoreContext } from "../../context/StoreContext";
+import { imageUrl, money } from "../../services/api";
+import "./FoodItem.css";
 
-const FoodItem = ({ id, name, price, description, image }) => {
-  const { cartItems, addToCart, removeFromCart, url } =
-    useContext(StoreContext);
-
+export default function FoodItem({ dish }) {
+  const { cartItems, addToCart, removeFromCart } = useContext(StoreContext);
+  const { _id, name, price, description, image, category } = dish;
+  const quantity = cartItems[_id] || 0;
   return (
-    <div className="food-item">
-      <div className="food-item-image-container">
-        <img
-          className="food-item-image"
-          src={url + "/images/" + image}
-          alt={name}
-        />
-        {!cartItems[id] ? (
-          <img
-            className="add"
-            onClick={() => addToCart(id)}
-            src={assets.add_icon_white}
-            alt=""
-          />
-        ) : (
-          <div className="food-item-counter">
-            <img
-              onClick={() => removeFromCart(id)}
-              src={assets.remove_icon_red}
-              alt=""
-            />
-            <p>{cartItems[id]}</p>
-            <img
-              onClick={() => addToCart(id)}
-              src={assets.add_icon_green}
-              alt=""
-            />
+    <article className="dish-card">
+      <div className="dish-photo"><img src={imageUrl(image)} alt={name} loading="lazy" /></div>
+      <div className="dish-details">
+        <span className="dish-category">{category === "Deserts" ? "Desserts" : category}</span>
+        <h4>{name}</h4>
+        {description.toLowerCase() !== name.toLowerCase() && <p>{description}</p>}
+        <div className="dish-bottom">
+          <strong>{money(price)}</strong>
+          <div className={`dish-controls ${quantity ? "has-quantity" : ""}`}>
+            {quantity > 0 && <><button type="button" aria-label={`Remove one ${name}`} onClick={() => removeFromCart(_id)}><Minus size={16} /></button><span aria-live="polite">{quantity}</span></>}
+            <button type="button" aria-label={`Add ${name} to basket`} onClick={() => addToCart(_id)} disabled={quantity >= 99}><Plus size={19} /></button>
           </div>
-        )}
-      </div>
-      <div className="food-item-info">
-        <div className="food-item-name-rating">
-          <p> {name} </p>
-          <img src={assets.rating_starts} alt="" />
         </div>
-        <p className="food-item-desc">{description}</p>
-        <p className="food-item-price">${price}</p>
       </div>
-    </div>
+    </article>
   );
-};
-
-export default FoodItem;
+}

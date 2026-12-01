@@ -1,43 +1,20 @@
-// import React from 'react'
-import { assets } from '../../assets/assets'
-import './Footer.css'
+import { Link } from "react-router-dom";
+import { ChefHat } from "lucide-react";
+import "./Footer.css";
 
-const Footer = () => {
+export default function Footer() {
   return (
-    <div className='footer' id='footer'>
-      <div className="footer-content">
-        <div className="footer-content-left">
-            {/* <img src={assets.hiccups} alt="" /> */}
-            <p> Lorem, ipsum dolor sit amet consectetur adipisicing elit. Aliquam maxime provident, maiores itaque repellendus cupiditate? Recusandae laboriosam necessitatibus perferendis animi rerum quidem expedita, repellat architecto, repudiandae id nemo earum culpa? </p>
-       <div className="footer-social-icons">
-<img src={assets.facebook_icon} alt="" />
-<img src={assets.twitter_icon} alt="" />
-<img src={assets.linkedin_icon} alt="" />
-</div>
+    <footer className="store-footer" id="footer">
+      <div className="footer-inner">
+        <div>
+          <Link className="wordmark" to="/"><span><ChefHat size={21} /></span> hiccups<span className="brand-dot">.</span></Link>
+          <p>Good food for whatever you’re craving.</p>
         </div>
-        <div className="footer-content-center">
-          <h2>COMPANY</h2>
-          <ul>
-            <li>HOME</li>
-            <li>ABOUT US</li>
-            <li>DELIVERY</li>
-            <li>PRIVACY POLICY</li>
-          </ul>
-        </div>
-        <div className="footer-content-right">
-          <h2>GET IN TOUCH</h2>
-          <ul>
-            <li>+91 8080710660</li>
-            <li>contact@devvpillay.com</li>
-          </ul>
-        </div>
+        <nav aria-label="Footer navigation">
+          <Link to="/#explore-menu">Menu</Link><Link to="/cuisine">Indian Cuisine</Link><Link to="/myorders">My orders</Link><Link to="/admin">Staff sign-in</Link>
+        </nav>
       </div>
-      <hr />
-      <p className="footer-copyright"> 
-      © 2024 Devv. All rights reserved.
-      </p>
-    </div>
-  )
+      <div className="footer-bottom">© {new Date().getFullYear()} Hiccups</div>
+    </footer>
+  );
 }
-
-export default Footer

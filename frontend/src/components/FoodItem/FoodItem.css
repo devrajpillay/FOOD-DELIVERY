@@ -1,136 +1,18 @@
-.food-item {
-    width: 100%;
-    background: white;
-    border-radius: 20px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    transition: all 0.3s;
-    overflow: hidden;
-    border: 1px solid #f0f0f0;
-}
-
-.food-item:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
-}
-
-.food-item-image-container {
-    position: relative;
-    overflow: hidden;
-    background: #f5f5f5;
-}
-
-.food-item-image {
-    width: 100%;
-    height: 240px;
-    object-fit: cover;
-    transition: transform 0.4s;
-}
-
-.food-item:hover .food-item-image {
-    transform: scale(1.05);
-}
-
-.food-item-image-container .add {
-    width: 40px;
-    height: 40px;
-    position: absolute;
-    bottom: 16px;
-    right: 16px;
-    cursor: pointer;
-    border-radius: 50%;
-    background: white;
-    padding: 10px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    transition: all 0.2s;
-    border: none;
-}
-
-.food-item-image-container .add:hover {
-    transform: scale(1.1);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
-}
-
-.food-item-counter {
-    position: absolute;
-    bottom: 16px;
-    right: 16px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 16px;
-    border-radius: 24px;
-    background: white;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    border: none;
-}
-
-.food-item-counter img {
-    width: 24px;
-    height: 24px;
-    cursor: pointer;
-    transition: transform 0.2s;
-}
-
-.food-item-counter img:hover {
-    transform: scale(1.2);
-}
-
-.food-item-counter p {
-    font-weight: 700;
-    color: #F27905;
-    margin: 0;
-    min-width: 20px;
-    text-align: center;
-    font-size: 15px;
-}
-
-.food-item-info {
-    padding: 20px;
-}
-
-.food-item-name-rating {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-}
-
-.food-item-name-rating p {
-    font-size: 18px;
-    font-weight: 600;
-    color: #1a1a1a;
-    line-height: 1.3;
-}
-
-.food-item-name-rating img {
-    width: 60px;
-    height: auto;
-}
-
-.food-item-desc {
-    color: #6b6b6b;
-    font-size: 14px;
-    line-height: 1.5;
-    margin-bottom: 12px;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-.food-item-price {
-    color: #F27905;
-    font-size: 22px;
-    font-weight: 700;
-    margin: 0;
-}
-
-@media (max-width: 768px) {
-    .food-item-image {
-        height: 200px;
-    }
-
-    .food-item-info {
-        padding: 16px;
-    }
-}
+.dish-card { min-width: 0; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: #fffaf3; display: flex; flex-direction: column; transition: box-shadow .25s, transform .25s; }
+.dish-card:hover, .dish-card:focus-within { box-shadow: 0 12px 24px #38231717; transform: translateY(-3px); }
+.dish-photo { aspect-ratio: 1.44; overflow: hidden; background: #ecdfce; }
+.dish-photo img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .55s cubic-bezier(.2,.65,.3,1); }
+.dish-card:hover img { transform: scale(1.055); }
+.dish-details { padding: 15px 16px 16px; display: flex; flex-direction: column; flex: 1; }
+.dish-category { color: #a2381d; font-size: .875rem; font-weight: 670; }
+.dish-details h4 { font-size: 1.2rem; line-height: 1.2; margin: 3px 0 8px; }
+.dish-details p { font-size: .95rem; line-height: 1.45; color: var(--muted); margin-bottom: 9px; overflow-wrap: anywhere; }
+.dish-bottom { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.dish-bottom strong { font-size: 1.13rem; }
+.dish-controls { display: flex; align-items: center; gap: 4px; }
+.dish-controls.has-quantity { border: 1px solid var(--line); border-radius: 40px; }
+.dish-controls button { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 50%; border: 0; background: #f4e6d8; color: #8e371f; transition: background .2s; }
+.dish-controls button:last-child { background: #ef754b; color: #241b16; }
+.dish-controls button:hover { background: #ffc1a7; }
+.dish-controls button:disabled { opacity: .55; cursor: default; }
+@media (max-width: 520px) { .dish-details { padding: 10px; } .dish-controls button { width: 31px; height: 33px; } .dish-bottom strong { font-size: 1rem; } }

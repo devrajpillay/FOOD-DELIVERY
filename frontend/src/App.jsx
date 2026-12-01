@@ -1,63 +1,64 @@
-import { useState, useEffect, useContext } from "react";
-import { StoreContext } from "./context/StoreContext";
-import { Route, Routes } from "react-router-dom";
+import { lazy, Suspense, useContext, useEffect, useState } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar/Navbar";
-import HOME from "./pages/HOME/HOME";
+import Home from "./pages/HOME/HOME";
 import Cart from "./pages/Cart/Cart";
 import PlaceOrder from "./pages/PlaceOrder/PlaceOrder";
 import Footer from "./components/Footer/Footer";
 import LoginPopup from "./components/LoginPopup/LoginPopup";
-import NutritionAnalyzer from "./features/NutritionAnalyzer/NutritionAnalyzer";
-import Cuisine from "./pages/Cuisine/Cuisine";
-import AdminPanel from "./pages/AdminPanel/AdminPanel";
-import AdminLogin from "./pages/AdminLogin/AdminLogin";
 import MyOrders from "./pages/MyOrders/MyOrders";
-import Orders from "./pages/Orders/Orders";
-import { initSmoothScroll } from "./gsap/smoothScroll";
-import { registerScrollAnimations } from "./gsap/scrollAnimations";
+import { StoreContext } from "./context/StoreContext";
+import "./App.css";
 
-const App = () => {
+const NutritionAnalyzer = lazy(() => import("./features/NutritionAnalyzer/NutritionAnalyzer"));
+const Cuisine = lazy(() => import("./pages/Cuisine/Cuisine"));
+const Admin = lazy(() => import("../../admin/Admin"));
+
+function Storefront() {
   const [showLogin, setShowLogin] = useState(false);
-  const { url } = useContext(StoreContext);
+  const { pathname, hash } = useLocation();
+  const { fetchMenu } = useContext(StoreContext);
   useEffect(() => {
-    // Initialize smooth scrolling
-    const smoothScrollCleanup = initSmoothScroll();
-
-    // Initialize scroll animations after a brief delay
-    const timer = setTimeout(() => {
-      const scrollCleanup = registerScrollAnimations();
-
-      return () => {
-        if (typeof scrollCleanup === "function") scrollCleanup();
-      };
-    }, 100);
-
-    return () => {
-      clearTimeout(timer);
-      if (typeof smoothScrollCleanup === "function") smoothScrollCleanup();
-    };
-  }, []);
+    fetchMenu();
+  }, [fetchMenu]);
+  useEffect(() => {
+    if (hash) {
+      const frame = requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
+      return () => cancelAnimationFrame(frame);
+    } else {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [pathname, hash]);
 
   return (
     <>
-      {showLogin ? <LoginPopup setShowLogin={setShowLogin} /> : null}
-      <div className="app">
-        <Navbar setShowLogin={setShowLogin} />
+      <Navbar setShowLogin={setShowLogin} />
+      {showLogin && <LoginPopup setShowLogin={setShowLogin} />}
+      <main id="main-content">
         <Routes>
-          <Route path="/" element={<HOME />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/order" element={<PlaceOrder />} />
-          <Route path="/scan" element={<NutritionAnalyzer />} />
-          <Route path="/cuisine" element={<Cuisine />} />
-          <Route path="/admin-login" element={<AdminLogin />} />
-          <Route path="/admin" element={<AdminPanel />} />
-          <Route path="/myorders" element={<MyOrders />} />
-          <Route path="/orders" element={<Orders url={url} />} />
+          <Route index element={<Home />} />
+          <Route path="cart" element={<Cart />} />
+          <Route path="order" element={<PlaceOrder openLogin={() => setShowLogin(true)} />} />
+          <Route path="scan" element={<NutritionAnalyzer />} />
+          <Route path="cuisine" element={<Cuisine />} />
+          <Route path="myorders" element={<MyOrders openLogin={() => setShowLogin(true)} />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </div>
+      </main>
       <Footer />
     </>
   );
-};
+}
 
-export default App;
+export default function App() {
+  return (
+    <Suspense fallback={<p className="route-loading" role="status">Loading Hiccups…</p>}>
+      <Routes>
+        <Route path="/admin/*" element={<Admin />} />
+        <Route path="/admin-login" element={<Navigate to="/admin" replace />} />
+        <Route path="/orders" element={<Navigate to="/admin/orders" replace />} />
+        <Route path="/*" element={<Storefront />} />
+      </Routes>
+    </Suspense>
+  );
+}

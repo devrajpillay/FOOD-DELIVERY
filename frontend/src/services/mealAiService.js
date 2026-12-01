@@ -1,51 +1,23 @@
-// const WEBHOOK_URL = "https://devvvraj.app.n8n.cloud/webhook-test/meal-ai";
+const webhook = import.meta.env.VITE_MEAL_SCAN_URL || "https://devvvraj.app.n8n.cloud/webhook/meal-ai";
 
-const WEBHOOK_URL = "https://devvvraj.app.n8n.cloud/webhook/meal-ai";
-// const WEBHOOK_URL = import.meta.env.DEV
-//   ? "https://devvraj.app.n8n.cloud/webhook-test/meal-ai"
-//   : "https://devvraj.app.n8n.cloud/webhook/meal-ai";
-
-/**
- * Send an image to n8n webhook as multipart/form-data.
- * Field name must be: "image".
- *
- * @param {File|Blob} file
- * @returns {Promise<any>} raw JSON response
- */
-export async function analyzeFoodImage(file) {
-  const formData = new FormData();
-  // If caller passes a Blob, give it a filename for multipart
-  const filename =
-    file && typeof file.name === "string" && file.name
-      ? file.name
-      : `meal-${Date.now()}.jpg`;
-
-  formData.append("image", file, filename);
-
-  let res;
-  try {
-    res = await fetch(WEBHOOK_URL, {
-      method: "POST",
-      body: formData,
-    });
-  } catch (_e) {
-    // Network/DNS/CORS failures
-    const err = new Error("NETWORK_ERROR");
-    err.code = "NETWORK_ERROR";
-    throw err;
+export async function analyzeFoodImage(file, signal) {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) {
+    throw new Error("Choose a JPEG, PNG or WebP image under 10 MB.");
   }
-
-  if (!res.ok) {
-    const err = new Error("SERVER_ERROR");
-    err.code = "SERVER_ERROR";
-    throw err;
-  }
-
+  const form = new FormData();
+  form.append("image", file, file.name || "meal.jpg");
+  let response;
   try {
-    return await res.json();
-  } catch (_e) {
-    const err = new Error("INVALID_RESPONSE");
-    err.code = "INVALID_RESPONSE";
-    throw err;
+    response = await fetch(webhook, { method: "POST", body: form, signal: AbortSignal.any([signal, AbortSignal.timeout(30000)]) });
+  } catch (error) {
+    if (signal.aborted) throw error;
+    if (error.name === "TimeoutError") throw new Error("The scanner took too long. Please try again.");
+    throw new Error("Could not reach the meal scanner. Please try again later.");
+  }
+  if (!response.ok) throw new Error("The meal scanner is unavailable. Please try again later.");
+  try {
+    return await response.json();
+  } catch {
+    throw new Error("The scanner returned an unreadable result. Try another image.");
   }
 }

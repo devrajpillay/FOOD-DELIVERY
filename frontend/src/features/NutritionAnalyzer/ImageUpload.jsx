@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './ImageUpload.css';
 
 const ACCEPT = 'image/jpeg,image/png,image/webp';
@@ -8,8 +8,14 @@ export function ImageUpload({ onCapture, disabled }) {
   const [imageSrc, setImageSrc] = useState(null);
   const [dragActive, setDragActive] = useState(false);
 
-  const handleFile = async (file) => {
-    if (!file || !file.type.startsWith('image/')) return;
+  useEffect(() => () => { if (imageSrc) URL.revokeObjectURL(imageSrc); }, [imageSrc]);
+
+  const handleFile = (file) => {
+    if (!file || disabled) return;
+    if (!ACCEPT.split(',').includes(file.type) || file.size > 10 * 1024 * 1024) {
+      onCapture(file);
+      return;
+    }
     setImageSrc(URL.createObjectURL(file));
     onCapture(file);
   };
@@ -29,7 +35,7 @@ export function ImageUpload({ onCapture, disabled }) {
 
   const onDragOver = (e) => {
     e.preventDefault();
-    setDragActive(true);
+    if (!disabled) setDragActive(true);
   };
 
   const onDragLeave = () => setDragActive(false);

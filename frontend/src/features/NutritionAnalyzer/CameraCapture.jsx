@@ -1,71 +1,52 @@
-import { useRef, useState, useCallback } from 'react';
-import Webcam from 'react-webcam';
-import './NutritionScanner.css';
+import { useRef, useState } from "react";
+import Webcam from "react-webcam";
+import "./NutritionScanner.css";
 
-const videoConstraints = { facingMode: 'environment' };
+const videoConstraints = { facingMode: "environment" };
 
-function dataUrlToFile(dataUrl, filename) {
-  const [header, base64] = dataUrl.split(',');
-  const match = /data:(.*?);base64/.exec(header);
-  const mime = match?.[1] || 'image/jpeg';
-  const binary = atob(base64);
-  const len = binary.length;
-  const bytes = new Uint8Array(len);
-  for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
-  return new File([bytes], filename, { type: mime });
+function dataUrlToFile(dataUrl) {
+  const [header, base64] = dataUrl.split(",");
+  const type = /data:(.*?);base64/.exec(header)?.[1] || "image/jpeg";
+  const bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
+  return new File([bytes], "meal.jpg", { type });
 }
 
 export function CameraCapture({ onCapture, disabled }) {
-  const webcamRef = useRef(null);
-  const [imageSrc, setImageSrc] = useState(null);
+  const webcam = useRef(null);
+  const [image, setImage] = useState("");
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState("");
 
-  const capture = useCallback(() => {
-    const imageURL = webcamRef.current.getScreenshot();
-    setImageSrc(imageURL);
-    const file = dataUrlToFile(imageURL, `capture-${Date.now()}.jpg`);
-    onCapture(file);
-  }, [onCapture]);
+  function capture() {
+    const screenshot = webcam.current?.getScreenshot();
+    if (!screenshot) {
+      setError("The camera image isn’t ready. Try again in a moment.");
+      return;
+    }
+    setError("");
+    setReady(false);
+    setImage(screenshot);
+    onCapture(dataUrlToFile(screenshot));
+  }
 
   return (
     <div className="nutrition-scanner-section">
       <h2 className="section-title">Scan with camera</h2>
       <div className="camera-container">
-        {!imageSrc && (
-          <Webcam
-            audio={false}
-            ref={webcamRef}
-            screenshotFormat="image/jpeg"
-            videoConstraints={videoConstraints}
-            width={400}
-            height={400}
-            style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '8px' }}
-          />
-        )}
-        {imageSrc && (
-          <img src={imageSrc} alt="Captured Food" className="captured-image" />
-        )}
+        {image ? <img src={image} alt="Captured meal" className="captured-image" /> :
+          <Webcam audio={false} ref={webcam} screenshotFormat="image/jpeg" videoConstraints={videoConstraints}
+            onLoadedData={() => { setReady(true); setError(""); }}
+            onUserMediaError={() => { setReady(false); setError("Camera unavailable. Check browser permissions or upload an image."); }}
+            style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "8px" }} />}
       </div>
+      {error && <p className="notice" role="alert">{error}</p>}
       <div className="button-group">
-        <button
-          type="button"
-          onClick={capture}
-          disabled={!!imageSrc || !!disabled}
-          className="action-button capture-button"
-        >
-          Capture Food Photo
-        </button>
-        {imageSrc && (
-          <button
-            type="button"
-            onClick={() => { setImageSrc(null); onCapture(null); }}
-            disabled={!!disabled}
-            className="action-button retake-button"
-          >
-            Retake
-          </button>
-        )}
+        {image ? <button type="button" className="action-button retake-button" onClick={() => { setImage(""); onCapture(null); }} disabled={disabled}>
+          Retake photo
+        </button> : <button type="button" className="action-button capture-button" disabled={!ready || disabled} onClick={capture}>
+          Capture meal photo
+        </button>}
       </div>
-      <p className="note">Camera access requires HTTPS or localhost.</p>
     </div>
   );
 }

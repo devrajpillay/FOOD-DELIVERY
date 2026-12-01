@@ -1,214 +1,80 @@
-import React, { useContext, useState, useEffect } from "react";
-import "./PlaceOrder.css";
+import { useContext, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { CheckCircle2, MapPin, Truck } from "lucide-react";
 import { StoreContext } from "../../context/StoreContext";
-import axios from "axios";
-import { useNavigate } from "react-router-dom";
-import { QrCode, CheckCircle, Truck } from "lucide-react";
+import { api } from "../../services/api";
+import { BasketTotals } from "../Cart/Cart";
+import "./PlaceOrder.css";
 
-const PlaceOrder = () => {
-  const { getTotalCartAmount, token, food_list, cartItems, url, setCartItems } =
-    useContext(StoreContext);
-  const navigate = useNavigate();
+const fields = [
+  ["firstName", "First name", "given-name"], ["lastName", "Last name", "family-name"],
+  ["email", "Email address", "email", "email"], ["phone", "Phone number", "tel", "tel"],
+  ["street", "Street address", "street-address"], ["city", "City", "address-level2"],
+  ["state", "State or region", "address-level1"], ["zipcode", "Postal code", "postal-code"],
+  ["country", "Country", "country-name"],
+];
 
-  const [paymentMethod, setPaymentMethod] = useState("cod"); // 'cod' or 'online'
-  const [showQR, setShowQR] = useState(false);
-  const [isOrdered, setIsOrdered] = useState(false);
+export default function PlaceOrder({ openLogin }) {
+  const { subtotal, token, basket, cartItems, cartPending, menuState, clearBasket } = useContext(StoreContext);
+  const checkoutId = useRef(null);
+  const requestInFlight = useRef(false);
+  const [order, setOrder] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-  const [data, setData] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    street: "",
-    city: "",
-    state: "",
-    zipcode: "",
-    country: "",
-    phone: "",
-  });
-
-  const onChangeHandler = (event) => {
-    setData((data) => ({ ...data, [event.target.name]: event.target.value }));
-  };
-
-  const handlePlaceOrder = async (e) => {
-    e.preventDefault();
-
-    // Bundle the order items
-    let orderItems = food_list
-      .filter((item) => cartItems[item._id] > 0)
-      .map((item) => ({ ...item, quantity: cartItems[item._id] }));
-
-    const orderData = {
-      address: data,
-      items: orderItems,
-      amount: getTotalCartAmount() + 2,
-      paymentMethod: paymentMethod,
-    };
-
-    if (paymentMethod === "online") {
-      setShowQR(true); // Show the QR Code Modal
-    } else {
-      submitOrderToBackend(orderData); // Direct COD submission
-    }
-  };
-
-  const submitOrderToBackend = async (orderData) => {
+  async function submit(event) {
+    event.preventDefault();
+    if (!token || !basket.length || cartPending || requestInFlight.current) return;
+    checkoutId.current ||= Array.from(crypto.getRandomValues(new Uint32Array(4)), (value) => value.toString(16).padStart(8, "0")).join("");
+    requestInFlight.current = true;
+    setBusy(true);
+    setError("");
+    const address = Object.fromEntries(new FormData(event.currentTarget));
+    const items = basket.map(({ _id }) => ({ id: _id, quantity: cartItems[_id] }));
     try {
-      // Check if URL is defined to avoid the /undefined/ error
-      const backendUrl = url || "http://localhost:4000";
-      const response = await axios.post(
-        backendUrl + "/api/order/place",
-        orderData,
-        { headers: { token } },
-      );
-
-      if (response.data.success) {
-        setCartItems({}); // Clear the cart
-        setIsOrdered(true); // Show Success Screen
-        setTimeout(() => navigate("/myorders"), 5000);
-      }
-    } catch (error) {
-      console.error("Order failed", error);
-      alert("Something went wrong with the server.");
+      const { data } = await api("/order/place", {
+        token, method: "POST", headers: { "Idempotency-Key": checkoutId.current }, body: { address, items, paymentMethod: "cod" },
+      });
+      setOrder(data);
+      clearBasket();
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      requestInFlight.current = false;
+      setBusy(false);
     }
-  };
-
-  if (isOrdered) {
-    return (
-      <div className="order-success-container">
-        <CheckCircle size={80} color="#22c55e" />
-        <h2>Order Successful!</h2>
-        <p>It will reach to you soon. Redirecting to your orders...</p>
-        <button onClick={() => navigate("/myorders")}>View My Orders</button>
-      </div>
-    );
   }
 
   return (
-    <div className="place-order-container">
-      <form onSubmit={handlePlaceOrder} className="place-order">
-        <div className="place-order-left">
-          <p className="title">Delivery Information</p>
-          <div className="multi-fields">
-            <input
-              required
-              name="firstName"
-              onChange={onChangeHandler}
-              placeholder="First name"
-            />
-            <input
-              required
-              name="lastName"
-              onChange={onChangeHandler}
-              placeholder="Last name"
-            />
-          </div>
-          <input
-            required
-            name="email"
-            onChange={onChangeHandler}
-            type="email"
-            placeholder="Email address"
-          />
-          <input
-            required
-            name="street"
-            onChange={onChangeHandler}
-            placeholder="Street"
-          />
-          <div className="multi-fields">
-            <input
-              required
-              name="city"
-              onChange={onChangeHandler}
-              placeholder="City"
-            />
-            <input
-              required
-              name="state"
-              onChange={onChangeHandler}
-              placeholder="State"
-            />
-          </div>
-          <input
-            required
-            name="phone"
-            onChange={onChangeHandler}
-            placeholder="Phone"
-          />
-        </div>
-
-        <div className="place-order-right">
-          <div className="cart-total">
-            <h2>Cart Totals</h2>
-            <div className="cart-total-details">
-              <p>Subtotal</p>
-              <p>${getTotalCartAmount()}</p>
+    <section className="flow-page" aria-labelledby="checkout-title">
+      <p className="section-kicker"><MapPin size={16} /> CHECKOUT</p>
+      <h1 id="checkout-title">{order ? "You’re all set." : "Delivery details"}</h1>
+      {order ? <div className="flow-empty order-confirmation">
+        <CheckCircle2 size={34} /><div><h2>Order placed</h2><p>Order #{order._id.slice(-7).toUpperCase()} is with the kitchen. Pay when your meal arrives.</p>
+          <Link className="primary-action" to="/myorders">View my orders</Link></div>
+      </div> : menuState.loading || cartPending > 0 ? <p role="status">Loading your basket…</p> :
+        !basket.length ? <div className="flow-empty"><h2>{menuState.error ? "The menu is unavailable." : "Your basket is empty."}</h2>
+          <Link className="primary-action" to="/#explore-menu">Browse the menu</Link></div> :
+        !token ? <div className="flow-empty"><h2>Sign in to finish your order.</h2><p>Your basket will be saved to your account.</p>
+          <button className="primary-action" type="button" onClick={openLogin}>Sign in or create an account</button></div> : (
+          <form className="flow-layout" onSubmit={submit}>
+            <div className="flow-card delivery-fields">
+              {fields.map(([name, label, autoComplete, type = "text"]) => (
+                <label key={name} className={name === "street" ? "wide-field" : ""}>{label}
+                  <input name={name} type={type} autoComplete={autoComplete} maxLength={180} required />
+                </label>
+              ))}
             </div>
-            <hr />
-            <div className="cart-total-details">
-              <p>Delivery Fee</p>
-              <p>$2</p>
-            </div>
-            <hr />
-            <div className="cart-total-details">
-              <b>Total</b>
-              <b>${getTotalCartAmount() + 2}</b>
-            </div>
-
-            <div className="payment-method-select">
-              <p className="title">Select Payment Method</p>
-              <div
-                onClick={() => setPaymentMethod("cod")}
-                className={`method ${paymentMethod === "cod" ? "active" : ""}`}
-              >
-                <Truck size={20} /> <span>Cash on Delivery</span>
-              </div>
-              <div
-                onClick={() => setPaymentMethod("online")}
-                className={`method ${paymentMethod === "online" ? "active" : ""}`}
-              >
-                <QrCode size={20} /> <span>Online Payment (QR)</span>
-              </div>
-            </div>
-
-            <button type="submit">
-              PROCEED TO {paymentMethod === "cod" ? "CHECKOUT" : "PAYMENT"}
-            </button>
-          </div>
-        </div>
-      </form>
-
-      {/* QR CODE MODAL */}
-      {showQR && (
-        <div className="qr-modal-overlay">
-          <div className="qr-modal">
-            <h3>Scan to Pay</h3>
-            <p>Total Amount: ${getTotalCartAmount() + 2}</p>
-            <img
-              src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=YourPaymentLinkHere"
-              alt="QR Code"
-            />
-            <p className="small">Scan using any UPI App</p>
-            <button
-              className="done-btn"
-              onClick={() => {
-                setShowQR(false);
-                submitOrderToBackend({
-                  address: data,
-                  items: [],
-                  amount: getTotalCartAmount() + 2,
-                  paymentMethod: "online",
-                });
-              }}
-            >
-              DONE
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
+            <aside className="flow-card flow-summary">
+              <h2>Order summary</h2>
+              <BasketTotals subtotal={subtotal} />
+              <p className="cash-payment"><Truck size={20} /> Cash on delivery</p>
+              {error && <p className="notice" role="alert">{error}</p>}
+              <button className="primary-action" type="submit" disabled={busy}>{busy ? "Placing order…" : "Place order"}</button>
+              <Link className="text-button" to="/cart">Return to basket</Link>
+            </aside>
+          </form>
+        )}
+    </section>
   );
-};
-
-export default PlaceOrder;
+}

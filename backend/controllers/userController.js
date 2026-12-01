@@ -3,68 +3,41 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import validator from "validator";
 
-const createToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
-};
+function session(user) {
+  return {
+    success: true,
+    token: jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: "7d" }),
+    role: user.role,
+  };
+}
 
-// Login User (Also handles admin login from your AdminLogin.jsx)
-export const loginUser = async (req, res) => {
-  const { email, password } = req.body;
-  try {
-    const user = await userModel.findOne({ email });
-    if (!user)
-      return res
-        .status(404)
-        .json({ success: false, message: "User doesn't exist" });
-
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch)
-      return res
-        .status(400)
-        .json({ success: false, message: "Invalid credentials" });
-
-    const token = createToken(user._id);
-    res.json({ success: true, token, role: user.role });
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({ success: false, message: "Server Error" });
+export async function loginUser(req, res) {
+  const { email, password } = req.body ?? {};
+  const user = typeof email === "string" && await userModel.findOne({ email: email.trim() })
+    .collation({ locale: "en", strength: 2 });
+  if (!user || typeof password !== "string" || Buffer.byteLength(password) > 72 || !(await bcrypt.compare(password, user.password))) {
+    return res.status(401).json({ success: false, message: "Invalid email or password." });
   }
-};
+  res.json(session(user));
+}
 
-// Register User
-export const registerUser = async (req, res) => {
-  const { name, password, email } = req.body;
-  try {
-    const exists = await userModel.findOne({ email });
-    if (exists)
-      return res
-        .status(400)
-        .json({ success: false, message: "User already exists" });
-
-    if (!validator.isEmail(email)) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Please enter a valid email" });
-    }
-    if (password.length < 8) {
-      return res
-        .status(400)
-        .json({
-          success: false,
-          message: "Please enter a strong password (min 8 chars)",
-        });
-    }
-
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
-
-    const newUser = new userModel({ name, email, password: hashedPassword });
-    const user = await newUser.save();
-
-    const token = createToken(user._id);
-    res.json({ success: true, token });
-  } catch (error) {
-    console.log(error);
-    res.status(500).json({ success: false, message: "Server Error" });
+export async function registerUser(req, res) {
+  const { name, email, password } = req.body ?? {};
+  if (typeof name !== "string" || !name.trim() || name.trim().length > 100 ||
+      typeof email !== "string" || !validator.isEmail(email.trim()) ||
+      typeof password !== "string" || password.length < 8 || Buffer.byteLength(password) > 72) {
+    return res.status(400).json({ success: false, message: "Enter a name, valid email and a password of at least 8 characters (up to 72 bytes)." });
   }
-};
+  const normalizedEmail = email.trim().toLowerCase();
+  const exists = await userModel.exists({ email: normalizedEmail }).collation({ locale: "en", strength: 2 });
+  if (exists) return res.status(409).json({ success: false, message: "This email already has an account." });
+  try {
+    const user = await userModel.create({
+      name: name.trim(), email: normalizedEmail, password: await bcrypt.hash(password, 12),
+    });
+    res.status(201).json(session(user));
+  } catch (error) {
+    if (error.code !== 11000) throw error;
+    res.status(409).json({ success: false, message: "This email already has an account." });
+  }
+}

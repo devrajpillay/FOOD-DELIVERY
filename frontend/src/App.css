@@ -1,42 +1,26 @@
-#root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
+:root {
+  --cream: #f9f6ef;
+  --ink: #241d19;
+  --muted: #6c5c50;
+  --line: #e5dacd;
+  --hot: #e85d32;
+  --accent-orange: #b94624;
+  --accent-red: #bd3f22;
+  --accent-gradient: linear-gradient(125deg, #d04a24, #a9351c);
 }
-
-.hiccups {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.hiccups:hover {
-  filter: drop-shadow(0 0 2em #dc2626aa);
-}
-.hiccups.react:hover {
-  filter: drop-shadow(0 0 2em #dc2626aa);
-}
-
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .hiccups {
-    animation: logo-spin infinite 20s linear;
-  }
-}
-
-.card {
-  padding: 2em;
-}
-
-.read-the-docs {
-  color: #888;
+body { background: var(--cream); color: var(--ink); }
+main { min-height: 50vh; }
+:focus-visible { outline: 2px solid #ad431f; outline-offset: 4px; }
+.skip-link { position: absolute; z-index: 25; top: 8px; left: 8px; padding: 8px 14px; background: #fff; transform: translateY(-150%); }
+.skip-link:focus { transform: none; }
+.route-loading { padding: 3rem; }
+.primary-action, .soft-action { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 20px; background: var(--hot); color: #201812; border: 1px solid transparent; border-radius: 99px; font-weight: 720; font-size: 1rem; transition: background .22s, transform .22s; text-align: center; }
+.primary-action:hover { background: #f78458; transform: translateY(-2px); }
+.primary-action:disabled, .soft-action:disabled { opacity: .6; cursor: wait; transform: none; }
+.soft-action { border-color: var(--line); background: transparent; color: inherit; }
+.soft-action:hover { background: #ede1d3; }
+.notice { color: #9a341e; background: #fbebe2; border: 1px solid #efd4c4; border-radius: 12px; padding: 10px 14px; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

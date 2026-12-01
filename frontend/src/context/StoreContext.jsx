@@ -1,124 +1,114 @@
-import { createContext, useEffect, useState } from "react";
-import axios from "axios";
+import { createContext, useCallback, useEffect, useRef, useState } from "react";
+import { api } from "../services/api";
 
 export const StoreContext = createContext(null);
+const guestKey = "hiccups.guest-basket";
 
-const StoreContextProvider = (props) => {
-  const [cartItems, setCartItems] = useState({});
+function guestBasket() {
+  try {
+    return JSON.parse(localStorage.getItem(guestKey)) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+export default function StoreContextProvider({ children }) {
+  const session = useRef(localStorage.getItem("token") || "");
+  const queue = useRef(Promise.resolve());
+  const [token, setToken] = useState(session.current);
+  const [cartItems, setCartItems] = useState(guestBasket);
   const [food_list, setFoodList] = useState([]);
-  const [token, setToken] = useState("");
+  const [menuState, setMenuState] = useState({ loading: true, error: "" });
+  const [cartError, setCartError] = useState("");
+  const [cartPending, setCartPending] = useState(0);
 
-  // Point this to your new Node.js backend URL
-  const url = import.meta.env.VITE_API_URL || "http://localhost:4000";
-
-  // 1. Fetch the food menu from the database
-  const fetchFoodList = async () => {
+  const fetchMenu = useCallback(async () => {
+    setMenuState({ loading: true, error: "" });
     try {
-      const response = await axios.get(`${url}/api/food/list`);
-      setFoodList(response.data.data);
+      const { data } = await api("/food/list");
+      setFoodList(data);
+      setMenuState({ loading: false, error: "" });
     } catch (error) {
-      console.error("Error fetching food list:", error);
+      setMenuState({ loading: false, error: error.message });
     }
-  };
-
-  // 2. Fetch the user's cart if they are logged in
-  const loadCartData = async (userToken) => {
-    try {
-      const response = await axios.post(
-        `${url}/api/cart/get`,
-        {},
-        { headers: { token: userToken } },
-      );
-      setCartItems(response.data.cartData);
-    } catch (error) {
-      console.error("Error loading cart data:", error);
-    }
-  };
-
-  // 3. Add to cart (Updates UI instantly, then syncs with DB)
-  const addToCart = async (itemId) => {
-    if (!cartItems[itemId]) {
-      setCartItems((prev) => ({ ...prev, [itemId]: 1 }));
-    } else {
-      setCartItems((prev) => ({ ...prev, [itemId]: prev[itemId] + 1 }));
-    }
-
-    if (token) {
-      try {
-        await axios.post(
-          `${url}/api/cart/add`,
-          { itemId },
-          { headers: { token } },
-        );
-      } catch (error) {
-        console.error("Error adding to DB cart:", error);
-      }
-    }
-  };
-
-  // 4. Remove from cart (Updates UI instantly, then syncs with DB)
-  const removeFromCart = async (itemId) => {
-    setCartItems((prev) => ({ ...prev, [itemId]: prev[itemId] - 1 }));
-
-    if (token) {
-      try {
-        await axios.post(
-          `${url}/api/cart/remove`,
-          { itemId },
-          { headers: { token } },
-        );
-      } catch (error) {
-        console.error("Error removing from DB cart:", error);
-      }
-    }
-  };
-
-  // 5. Calculate Total
-  const getTotalCartAmount = () => {
-    let totalAmount = 0;
-    for (const item in cartItems) {
-      if (cartItems[item] > 0) {
-        let itemInfo = food_list.find((product) => product._id === item);
-        if (itemInfo) {
-          totalAmount += itemInfo.price * cartItems[item];
-        }
-      }
-    }
-    return totalAmount;
-  };
-
-  // 6. Initialize on page load
-  useEffect(() => {
-    async function loadData() {
-      await fetchFoodList();
-
-      // Check if user is already logged in
-      const savedToken = localStorage.getItem("token");
-      if (savedToken) {
-        setToken(savedToken);
-        await loadCartData(savedToken);
-      }
-    }
-    loadData();
   }, []);
 
-  const contextValue = {
-    food_list,
-    cartItems,
-    setCartItems,
-    addToCart,
-    removeFromCart,
-    getTotalCartAmount,
-    url,
-    token,
-    setToken,
-  };
+  const signOut = useCallback(() => {
+    session.current = "";
+    localStorage.removeItem("token");
+    setToken("");
+    setCartItems(guestBasket());
+  }, []);
+
+  useEffect(() => {
+    const saved = session.current;
+    if (!saved) return;
+    setCartPending((count) => count + 1);
+    api("/cart/get", { method: "POST", token: saved }).then(({ cartData }) => {
+      if (session.current === saved) setCartItems(cartData);
+    }).catch((error) => {
+      if (session.current !== saved) return;
+      if (error.status === 401) signOut();
+      else setCartError(error.message);
+    }).finally(() => setCartPending((count) => count - 1));
+  }, [signOut]);
+
+  async function signIn(nextToken) {
+    const guest = Object.fromEntries(Object.entries(guestBasket()).filter(([, quantity]) => quantity > 0));
+    const { cartData } = await (
+      Object.keys(guest).length
+        ? api("/cart/merge", { method: "POST", token: nextToken, body: { items: guest } })
+        : api("/cart/get", { method: "POST", token: nextToken })
+    );
+    session.current = nextToken;
+    localStorage.setItem("token", nextToken);
+    localStorage.removeItem(guestKey);
+    setCartItems(cartData);
+    setToken(nextToken);
+    setCartError("");
+  }
+
+  function changeCart(itemId, difference) {
+    const current = session.current;
+    setCartError("");
+    if (!current) {
+      const cart = guestBasket();
+      const quantity = Math.min(99, Math.max(0, (cart[itemId] || 0) + difference));
+      if (quantity) cart[itemId] = quantity;
+      else delete cart[itemId];
+      localStorage.setItem(guestKey, JSON.stringify(cart));
+      setCartItems(cart);
+      return;
+    }
+    setCartPending((count) => count + 1);
+    queue.current = queue.current.then(async () => {
+      if (session.current !== current) return;
+      try {
+        const { cartData } = await api(difference > 0 ? "/cart/add" : "/cart/remove", {
+          method: "POST", token: current, body: { itemId },
+        });
+        if (session.current === current) setCartItems(cartData);
+      } catch (error) {
+        if (session.current !== current) return;
+        if (error.status === 401) signOut();
+        setCartError(error.message);
+      }
+    }).finally(() => setCartPending((count) => count - 1));
+  }
+
+  const basket = food_list.filter((dish) => cartItems[dish._id] > 0);
+  const subtotal = basket.reduce((sum, dish) => sum + Math.round(dish.price * 100) * cartItems[dish._id], 0) / 100;
+  const count = basket.reduce((sum, dish) => sum + cartItems[dish._id], 0);
 
   return (
-    <StoreContext.Provider value={contextValue}>
-      {props.children}
+    <StoreContext.Provider value={{
+      food_list, cartItems, basket, subtotal, count, menuState, fetchMenu, cartError, cartPending,
+      token, signIn, signOut,
+      clearBasket: () => setCartItems({}),
+      addToCart: (id) => changeCart(id, 1),
+      removeFromCart: (id) => changeCart(id, -1),
+    }}>
+      {children}
     </StoreContext.Provider>
   );
-};
-
-export default StoreContextProvider;
+}

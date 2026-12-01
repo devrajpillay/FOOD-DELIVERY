@@ -1,124 +1,59 @@
-import { useState, useContext } from "react";
-import "./LoginPopup.css";
-import { assets } from "../../assets/assets";
+import { useContext, useEffect, useRef, useState } from "react";
+import { ChefHat, X } from "lucide-react";
 import { StoreContext } from "../../context/StoreContext";
-import axios from "axios";
+import { api } from "../../services/api";
+import "./LoginPopup.css";
 
-const LoginPopup = ({ setShowLogin }) => {
-  const { url, setToken } = useContext(StoreContext);
-  const [currState, setCurrState] = useState("Sign Up");
+export default function LoginPopup({ setShowLogin }) {
+  const { signIn } = useContext(StoreContext);
+  const dialog = useRef(null);
+  const [register, setRegister] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-  // State to hold form data
-  const [data, setData] = useState({
-    name: "",
-    email: "",
-    password: "",
-  });
+  useEffect(() => {
+    const element = dialog.current;
+    const previous = document.activeElement;
+    element.showModal();
+    return () => { if (element.open) element.close(); previous?.focus(); };
+  }, []);
 
-  const onChangeHandler = (event) => {
-    const name = event.target.name;
-    const value = event.target.value;
-    setData((data) => ({ ...data, [name]: value }));
-  };
-
-  // Handle user Login / Registration
-  const onLogin = async (event) => {
+  async function submit(event) {
     event.preventDefault();
-
-    let newUrl = url;
-    if (currState === "Login") {
-      newUrl += "/api/auth/login";
-    } else {
-      newUrl += "/api/auth/register";
-    }
-
+    setBusy(true);
+    setError("");
+    const body = Object.fromEntries(new FormData(event.currentTarget));
     try {
-      const response = await axios.post(newUrl, data);
-
-      if (response.data.success) {
-        setToken(response.data.token);
-        localStorage.setItem("token", response.data.token);
-        setShowLogin(false); // Close popup on success
-      } else {
-        alert(response.data.message);
-      }
-    } catch (error) {
-      alert(
-        error.response?.data?.message || "Something went wrong. Try again.",
-      );
+      const { token } = await api(register ? "/auth/register" : "/auth/login", { method: "POST", body });
+      await signIn(token);
+      setShowLogin(false);
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setBusy(false);
     }
-  };
+  }
 
   return (
-    <div className="login-popup">
-      <form onSubmit={onLogin} className="login-popup-container">
-        <div className="login-popup-title">
-          <h2>{currState}</h2>
-          <img
-            onClick={() => setShowLogin(false)}
-            src={assets.cross_icon}
-            alt="Close"
-          />
-        </div>
-
-        <div className="login-popup-inputs">
-          {currState === "Login" ? (
-            <></>
-          ) : (
-            <input
-              name="name"
-              onChange={onChangeHandler}
-              value={data.name}
-              type="text"
-              placeholder="Your name"
-              required
-            />
-          )}
-          <input
-            name="email"
-            onChange={onChangeHandler}
-            value={data.email}
-            type="email"
-            placeholder="Your email"
-            required
-          />
-          <input
-            name="password"
-            onChange={onChangeHandler}
-            value={data.password}
-            type="password"
-            placeholder="Password"
-            required
-          />
-        </div>
-
-        <button type="submit">
-          {" "}
-          {currState === "Sign Up" ? "Create account" : "Login"}{" "}
+    <dialog className="auth-dialog" ref={dialog} aria-labelledby="auth-title" onCancel={() => setShowLogin(false)}
+      onClick={(event) => { if (event.target === dialog.current && !busy) setShowLogin(false); }}>
+      <div className="auth-card">
+        <button type="button" className="close-auth" aria-label="Close sign-in" onClick={() => setShowLogin(false)}><X size={22} /></button>
+        <div className="auth-icon"><ChefHat size={25} /></div>
+        <h2 id="auth-title">{register ? "Create an account" : "Sign in to Hiccups"}</h2>
+        <p>{register ? "Save your basket and see your orders." : "Pick up where you left off."}</p>
+        <form onSubmit={submit}>
+          {register && <label>Name<input name="name" autoComplete="name" maxLength={100} required /></label>}
+          <label>Email<input type="email" name="email" autoComplete="email" required /></label>
+          <label>Password<input key={register ? "new" : "current"} type="password" name="password" autoComplete={register ? "new-password" : "current-password"}
+            minLength={register ? 8 : undefined} maxLength={72} required /></label>
+          {error && <p className="notice" role="alert">{error}</p>}
+          <button className="primary-action" type="submit" disabled={busy}>{busy ? "Please wait…" : register ? "Create account" : "Sign in"}</button>
+        </form>
+        <button type="button" className="text-button" disabled={busy} onClick={() => { setRegister(!register); setError(""); }}>
+          {register ? "Already have an account? Sign in" : "New to Hiccups? Create an account"}
         </button>
-
-        <div className="login-popup-condition">
-          <input type="checkbox" required />
-          <p>By continuing I agree to the terms of use & privacy policy.</p>
-        </div>
-
-        {currState === "Login" ? (
-          <p>
-            Create a new account?{" "}
-            <span onClick={() => setCurrState("Sign Up")}>
-              {" "}
-              Click here{" "}
-            </span>{" "}
-          </p>
-        ) : (
-          <p>
-            Already have an account?{" "}
-            <span onClick={() => setCurrState("Login")}> Login here</span>{" "}
-          </p>
-        )}
-      </form>
-    </div>
+      </div>
+    </dialog>
   );
-};
-
-export default LoginPopup;
+}

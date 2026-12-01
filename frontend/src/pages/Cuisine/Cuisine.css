@@ -1,188 +1,23 @@
-.cuisine-page {
-  padding: clamp(24px, 5vw, 48px) 0;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.cuisine-header {
-  text-align: center;
-  margin-bottom: clamp(28px, 4vw, 40px);
-}
-
-.cuisine-title {
-  font-size: clamp(1.75rem, 4vw, 2.25rem);
-  font-weight: 700;
-  color: var(--text-primary, #1a1a1a);
-  margin-bottom: 8px;
-  letter-spacing: -0.02em;
-}
-
-.cuisine-subtitle {
-  font-size: 1rem;
-  color: var(--text-muted, #666);
-}
-
-.cuisine-devanagari {
-  color: var(--saffron, #e0782c);
-  font-weight: 600;
-  margin-left: 2px;
-}
-
-.cuisine-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: center;
-  margin-bottom: 32px;
-  padding: 0 clamp(16px, 3vw, 24px);
-}
-
-.cuisine-search-wrap {
-  flex: 1;
-  min-width: 200px;
-  position: relative;
-}
-
-.cuisine-search-icon {
-  position: absolute;
-  left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 1rem;
-  opacity: 0.5;
-}
-
-.cuisine-search {
-  width: 100%;
-  padding: 12px 16px 12px 40px;
-  border: 1px solid var(--border-muted, #ddd);
-  border-radius: 10px;
-  font-size: 1rem;
-  background: var(--card-bg, #fff);
-  color: var(--text-primary, #1a1a1a);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.cuisine-search:focus {
-  outline: none;
-  border-color: var(--accent, #c41e3a);
-  box-shadow: 0 0 0 3px var(--accent-faint, rgba(196, 30, 58, 0.12));
-}
-
-.cuisine-search::placeholder {
-  color: var(--text-muted, #999);
-}
-
-.cuisine-filters {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.cuisine-select {
-  padding: 10px 14px;
-  border: 1px solid var(--border-muted, #ddd);
-  border-radius: 8px;
-  font-size: 0.95rem;
-  background: var(--card-bg, #fff);
-  color: var(--text-primary, #1a1a1a);
-  cursor: pointer;
-  transition: border-color 0.2s ease;
-}
-
-.cuisine-select:focus {
-  outline: none;
-  border-color: var(--accent, #c41e3a);
-}
-
-.cuisine-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 24px;
-  padding: 0 clamp(16px, 3vw, 24px);
-}
-
-.cuisine-empty {
-  grid-column: 1 / -1;
-  text-align: center;
-  color: var(--text-muted, #666);
-  padding: 48px 24px;
-}
-
-.cuisine-card {
-  background: var(--card-bg, #fff);
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: var(--shadow-soft, 0 2px 12px rgba(0, 0, 0, 0.06));
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.cuisine-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-medium, 0 8px 24px rgba(0, 0, 0, 0.08));
-}
-
-.cuisine-card-image-wrap {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-}
-
-.cuisine-card-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.cuisine-card-region {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  background: var(--accent, #c41e3a);
-  color: white;
-}
-
-.cuisine-card-name {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--text-primary, #1a1a1a);
-  padding: 14px 16px 6px;
-  margin: 0;
-}
-
-.cuisine-card-benefits {
-  list-style: none;
-  margin: 0;
-  padding: 0 16px 16px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.cuisine-card-benefits li {
-  font-size: 0.8rem;
-  color: var(--text-muted, #666);
-  padding: 4px 8px;
-  background: var(--bg-muted, #f5f5f5);
-  border-radius: 6px;
-}
-
-@media (max-width: 600px) {
-  .cuisine-toolbar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .cuisine-search-wrap {
-    min-width: 0;
-  }
-  .cuisine-grid {
-    grid-template-columns: 1fr;
-  }
-}
+.cuisine-header { display: flex; align-items: end; position: relative; isolation: isolate; min-height: clamp(255px,36vw,430px); margin-bottom: 21px; padding: clamp(20px,5vw,57px); border-radius: 23px; overflow: hidden; background: #322117; color: #fff8eb; }
+.cuisine-header img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 53%; }
+.cuisine-header::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg,#25180ff2,#29170840),linear-gradient(0deg,#271a11bc,transparent); }
+.cuisine-header .section-kicker { color: #ffab81; }
+.cuisine-header h1 { font-size: clamp(3rem,7vw,6.3rem); letter-spacing: -.08em; line-height: .99; margin: 12px 0; }
+.cuisine-header h1 em { font-family: "Playfair Display", Georgia, serif; color: #ff9b70; font-weight: 600; }
+.cuisine-header h1 + p { max-width: 390px; color: #f6e8d8; }
+.cuisine-toolbar { display: flex; flex-wrap: wrap; gap: 9px; }
+.cuisine-search { min-width: 190px; flex: 1; display: flex; gap: 8px; align-items: center; padding: 0 12px; color: var(--muted); }
+.cuisine-search input { background: transparent; width: 100%; border: 0; outline: none; padding: 8px 0; font-size: 1rem; color: var(--ink); }
+.cuisine-search:focus-within { outline: 2px solid #ad431f; outline-offset: 2px; }
+.cuisine-search, .cuisine-toolbar select { border: 1px solid var(--line); border-radius: 10px; background: #fffaf2; min-height: 44px; }
+.cuisine-toolbar select { font-size: 1rem; padding: 6px 10px; color: var(--ink); }
+.cuisine-results { color: var(--muted); margin: 14px 0 8px; }
+.cuisine-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.cuisine-card { padding: 17px; background: #fffaf2; border: 1px solid var(--line); border-radius: 14px; }
+.cuisine-card p { display: flex; align-items: center; gap: 6px; color: #9d3e24; font-weight: 620; font-size: .9rem; }
+.cuisine-card h2 { line-height: 1.15; letter-spacing: -.035em; margin: 6px 0 10px; font-size: 1.23rem; }
+.cuisine-card ul { display: flex; flex-wrap: wrap; list-style: none; gap: 5px; }
+.cuisine-card li { background: #eee4d4; border-radius: 50px; padding: 3px 8px; color: #634632; font-size: .84rem; }
+.cuisine-back { margin-top: 19px; }
+@media (max-width: 680px) { .cuisine-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 390px) { .cuisine-grid { grid-template-columns: minmax(0,1fr); } }
