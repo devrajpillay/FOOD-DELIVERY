@@ -15,7 +15,7 @@ export default defineConfig({
       "react-router-dom": here("./node_modules/react-router-dom"),
     },
   },
-  server: { proxy, fs: { allow: [here("."), here("../admin")] } },
+  server: { proxy, fs: { allow: [here("."), here("../admin"), here("../backend/scripts/menu.json"), here("../backend/config/cuisines.json")] } },
   preview: { proxy },
   build: { rollupOptions: { output: { manualChunks: (id) => id.endsWith("/three/build/three.core.js") ? "three-core" : undefined } } },
 });

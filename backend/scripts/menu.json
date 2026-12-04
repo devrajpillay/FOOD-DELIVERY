@@ -27,7 +27,8 @@
     "name": "Lasagna Rolls",
     "image": "food_5.png",
     "price": 14.0,
-    "category": "Rolls"
+    "category": "Rolls",
+    "cuisine": "Italian"
   },
   {
     "name": "Peri Peri Rolls",
@@ -75,7 +76,8 @@
     "name": "Chicken Sandwich",
     "image": "food_13.png",
     "price": 12.0,
-    "category": "Sandwich"
+    "category": "Sandwich",
+    "cuisine": "American"
   },
   {
     "name": "Vegan Sandwich",
@@ -135,7 +137,8 @@
     "name": "Mix Veg Pulao",
     "image": "food_23.png",
     "price": 10.0,
-    "category": "Pure Veg"
+    "category": "Pure Veg",
+    "cuisine": "Indian"
   },
   {
     "name": "Rice Zucchini",
@@ -147,25 +150,29 @@
     "name": "Cheese Pasta",
     "image": "food_25.png",
     "price": 12.0,
-    "category": "Pasta"
+    "category": "Pasta",
+    "cuisine": "Italian"
   },
   {
     "name": "Tomato Pasta",
     "image": "food_26.png",
     "price": 18.0,
-    "category": "Pasta"
+    "category": "Pasta",
+    "cuisine": "Italian"
   },
   {
     "name": "Creamy Pasta",
     "image": "food_27.png",
     "price": 16.0,
-    "category": "Pasta"
+    "category": "Pasta",
+    "cuisine": "Italian"
   },
   {
     "name": "Chicken Pasta",
     "image": "food_28.png",
     "price": 24.0,
-    "category": "Pasta"
+    "category": "Pasta",
+    "cuisine": "Italian"
   },
   {
     "name": "Buttter Noodles",
@@ -177,18 +184,74 @@
     "name": "Veg Noodles",
     "image": "food_30.png",
     "price": 12.0,
-    "category": "Noodles"
+    "category": "Noodles",
+    "cuisine": "Chinese"
   },
   {
     "name": "Somen Noodles",
     "image": "food_31.png",
     "price": 20.0,
-    "category": "Noodles"
+    "category": "Noodles",
+    "cuisine": "Japanese"
   },
   {
     "name": "Cooked Noodles",
     "image": "food_32.png",
     "price": 15.0,
     "category": "Noodles"
+  },
+  {
+    "_id": "989db2b55a9b7b3adef28d47",
+    "name": "Classic Smash Burger",
+    "image": "cuisine-american.webp",
+    "price": 14,
+    "category": "Burgers",
+    "cuisine": "American",
+    "description": "A smashed beef patty with American cheese, pickles and a toasted bun, served with fries."
+  },
+  {
+    "_id": "626c4c49b7b5aef0357640a0",
+    "name": "Paneer Tikka Masala",
+    "image": "cuisine-indian.webp",
+    "price": 15,
+    "category": "Curries",
+    "cuisine": "Indian",
+    "description": "Grilled paneer in a spiced tomato sauce with fluffy basmati rice."
+  },
+  {
+    "_id": "1024687e59964f7912e4f649",
+    "name": "Margherita Pizza",
+    "image": "cuisine-italian.webp",
+    "price": 17,
+    "category": "Pizza",
+    "cuisine": "Italian",
+    "description": "Blistered crust topped with tomato, mozzarella and fresh basil."
+  },
+  {
+    "_id": "5b847d0943dc63594f899a05",
+    "name": "Grilled Chicken Street Tacos",
+    "image": "cuisine-mexican.webp",
+    "price": 14,
+    "category": "Tacos",
+    "cuisine": "Mexican",
+    "description": "Three corn tortillas with grilled chicken, diced onion, cilantro and lime."
+  },
+  {
+    "_id": "4513ab361c108b205240cd4a",
+    "name": "Steamed Vegetable Dumplings",
+    "image": "cuisine-chinese.webp",
+    "price": 12,
+    "category": "Dumplings",
+    "cuisine": "Chinese",
+    "description": "Pleated dumplings filled with vegetables, served with a dipping sauce."
+  },
+  {
+    "_id": "f38cb5a93320df825a92ec8a",
+    "name": "Salmon Avocado Roll",
+    "image": "cuisine-japanese.webp",
+    "price": 16,
+    "category": "Sushi",
+    "cuisine": "Japanese",
+    "description": "Eight inside-out sushi pieces with salmon, avocado and sesame."
   }
 ]

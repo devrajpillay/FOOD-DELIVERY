@@ -13,7 +13,6 @@ main { min-height: 50vh; }
 :focus-visible { outline: 2px solid #ad431f; outline-offset: 4px; }
 .skip-link { position: absolute; z-index: 25; top: 8px; left: 8px; padding: 8px 14px; background: #fff; transform: translateY(-150%); }
 .skip-link:focus { transform: none; }
-.route-loading { padding: 3rem; }
 .primary-action, .soft-action { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 20px; background: var(--hot); color: #201812; border: 1px solid transparent; border-radius: 99px; font-weight: 720; font-size: 1rem; transition: background .22s, transform .22s; text-align: center; }
 .primary-action:hover { background: #f78458; transform: translateY(-2px); }
 .primary-action:disabled, .soft-action:disabled { opacity: .6; cursor: wait; transform: none; }

@@ -31,7 +31,7 @@ app.use("/api/cart", cartRouter);
 app.use("/api/order", orderRouter);
 app.use("/api", (_req, res) => res.status(404).json({ success: false, message: "Endpoint not found." }));
 app.use("/images", express.static(uploads));
-app.get(/^\/images\/(food_\d+\.png)$/, (req, res) => res.sendFile(req.params[0], { root: menuImages }));
+app.get(/^\/images\/(food_\d+\.png|cuisine-(?:american|indian|italian|mexican|chinese|japanese)\.webp)$/, (req, res) => res.sendFile(req.params[0], { root: menuImages }));
 app.use("/images", (_req, res) => res.sendStatus(404));
 
 const index = join(storefront, "index.html");

@@ -7,11 +7,11 @@
 .flow-empty p, .flow-summary > p, .basket-row p { color: var(--muted); }
 .basket-row { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
 .basket-row + .basket-row { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
-.basket-row img { width: 76px; height: 63px; object-fit: cover; border-radius: 10px; }
+.basket-row :is(img, .missing-photo) { width: 76px; height: 63px; object-fit: cover; border-radius: 10px; }
 .basket-row h2 { font-size: 1.14rem; line-height: 1.25; }
 .basket-totals { display: grid; gap: 7px; margin: 14px 0 18px; }
 .basket-totals > div { display: flex; justify-content: space-between; gap: 10px; }
 .basket-totals > div:last-child { border-top: 1px solid var(--line); padding-top: 7px; font-weight: 750; }
 .flow-summary .primary-action { width: 100%; }
 .flow-summary .text-button { margin-top: 13px; }
-@media (max-width: 680px) { .flow-layout { grid-template-columns: minmax(0, 1fr); } .basket-row { grid-template-columns: 52px minmax(0,1fr) auto; gap: 8px; } .basket-row img { width: 52px; height: 51px; } }
+@media (max-width: 680px) { .flow-layout { grid-template-columns: minmax(0, 1fr); } .basket-row { grid-template-columns: 52px minmax(0,1fr) auto; gap: 8px; } .basket-row :is(img, .missing-photo) { width: 52px; height: 51px; } }

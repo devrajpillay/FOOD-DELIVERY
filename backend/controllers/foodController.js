@@ -4,6 +4,7 @@ import { join, basename } from "node:path";
 import mongoose from "mongoose";
 import foodModel from "../models/foodModel.js";
 import { uploads } from "../config/paths.js";
+import cuisines from "../config/cuisines.json" with { type: "json" };
 
 function imageExtension(buffer) {
   if (buffer.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex"))) return "png";
@@ -19,7 +20,7 @@ async function deleteImage(image) {
 }
 
 export async function saveFood(req, res) {
-  const { name, description, category, price } = req.body ?? {};
+  const { name, description, category, price, cuisine } = req.body ?? {};
   const existing = req.params.id && mongoose.isObjectIdOrHexString(req.params.id)
     ? await foodModel.findById(req.params.id) : null;
   if (req.params.id && !existing) return res.status(404).json({ success: false, message: "Dish not found." });
@@ -27,6 +28,10 @@ export async function saveFood(req, res) {
   if (Object.values(values).some((value) => typeof value !== "string" || !value.trim() || value.length > 500) ||
       typeof price !== "string" || !/^\d+(\.\d{1,2})?$/.test(price) || Number(price) <= 0 || Number(price) > 10000) {
     return res.status(400).json({ success: false, message: "Enter a dish name, category, description and a valid price." });
+  }
+
+  if (cuisine !== undefined && cuisine !== "" && !cuisines.includes(cuisine)) {
+    return res.status(400).json({ success: false, message: "Choose a cuisine from the list." });
   }
 
   const extension = req.file && imageExtension(req.file.buffer);
@@ -37,6 +42,7 @@ export async function saveFood(req, res) {
   if (extension) await writeFile(join(uploads, image), req.file.buffer, { flag: "wx" });
   const fields = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value.trim()]));
   Object.assign(fields, { price: Number(price), image });
+  if (cuisine !== undefined) fields.cuisine = cuisine || null;
   try {
     const dish = existing
       ? await foodModel.findOneAndUpdate({ _id: existing.id, image: existing.image }, fields, { new: true, runValidators: true })

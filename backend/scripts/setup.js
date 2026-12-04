@@ -18,10 +18,24 @@ try {
   await connectDB();
   await userModel.init();
   const seed = process.argv.includes("--seed");
-  if (seed && !await foodModel.exists({})) {
-    const menu = JSON.parse(await readFile(new URL("./menu.json", import.meta.url)));
-    await foodModel.insertMany(menu.map((dish) => ({ ...dish, description: dish.name })));
-    console.log(`Added ${menu.length} dishes to the empty catalog.`);
+  const addCuisines = process.argv.includes("--add-cuisines");
+  if (seed || addCuisines) {
+    const menu = JSON.parse(await readFile(new URL("./menu.json", import.meta.url)))
+      .map((dish) => ({ ...dish, description: dish.description || dish.name.trim() }));
+    if (seed && !await foodModel.exists({})) {
+      await foodModel.insertMany(menu);
+      console.log(`Added ${menu.length} dishes to the empty catalog.`);
+    } else if (addCuisines) {
+      const featured = menu.filter((dish) => dish._id);
+      const inserts = await foodModel.bulkWrite(featured.map((dish) => ({
+        updateOne: { filter: { _id: dish._id }, update: { $setOnInsert: dish }, upsert: true },
+      })));
+      const existing = menu.filter((dish) => dish.cuisine && !dish._id);
+      const tags = await foodModel.bulkWrite(existing.map(({ name, image, cuisine }) => ({
+        updateMany: { filter: { name, image, cuisine: { $exists: false } }, update: { $set: { cuisine } } },
+      })));
+      console.log(`Added ${inserts.upsertedCount} cuisine dishes and tagged ${tags.modifiedCount} existing dishes.`);
+    }
   }
   if (email) {
     const user = await userModel.findOne({ email }).collation({ locale: "en", strength: 2 });
@@ -38,8 +52,8 @@ try {
       await userModel.create({ email, name: "Hiccups administrator", password: await bcrypt.hash(password, 12), role: "admin" });
       console.log("Administrator created.");
     }
-  } else if (!seed) {
-    throw new Error("Set ADMIN_EMAIL and ADMIN_PASSWORD, or pass --seed to populate an empty catalog.");
+  } else if (!seed && !addCuisines) {
+    throw new Error("Set ADMIN_EMAIL and ADMIN_PASSWORD, or pass --seed or --add-cuisines to update the catalog.");
   }
 } catch (error) {
   console.error(error.message);

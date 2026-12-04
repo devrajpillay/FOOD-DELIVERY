@@ -25,11 +25,12 @@ export default function StoreContextProvider({ children }) {
   const fetchMenu = useCallback(async () => {
     setMenuState({ loading: true, error: "" });
     try {
-      const { data } = await api("/food/list");
+      const { data } = await api("/food/list", { signal: AbortSignal.timeout(6000) });
+      if (!Array.isArray(data)) throw new Error("The live menu could not be read.");
       setFoodList(data);
       setMenuState({ loading: false, error: "" });
     } catch (error) {
-      setMenuState({ loading: false, error: error.message });
+      setMenuState({ loading: false, error: error.name === "TimeoutError" ? "The live menu took too long to load." : error.message });
     }
   }, []);
 

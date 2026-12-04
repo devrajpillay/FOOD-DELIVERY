@@ -1,7 +1,9 @@
 .dish-card { min-width: 0; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: #fffaf3; display: flex; flex-direction: column; transition: box-shadow .25s, transform .25s; }
 .dish-card:hover, .dish-card:focus-within { box-shadow: 0 12px 24px #38231717; transform: translateY(-3px); }
 .dish-photo { aspect-ratio: 1.44; overflow: hidden; background: #ecdfce; }
-.dish-photo img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .55s cubic-bezier(.2,.65,.3,1); }
+.dish-photo :is(img, .missing-photo) { width: 100%; height: 100%; object-fit: cover; transition: transform .55s cubic-bezier(.2,.65,.3,1); }
+.dish-photo img { display: block; }
+.dish-photo .missing-photo svg { width: 36px; height: 36px; }
 .dish-card:hover img { transform: scale(1.055); }
 .dish-details { padding: 15px 16px 16px; display: flex; flex-direction: column; flex: 1; }
 .dish-category { color: #a2381d; font-size: .875rem; font-weight: 670; }

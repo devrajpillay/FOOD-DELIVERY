@@ -5,7 +5,9 @@ import {
   LayoutGrid, LogOut, Package, Pencil, Plus, RefreshCw, Search, ShieldCheck,
   ShoppingBag, Trash2, Truck, Upload, Utensils, X,
 } from "lucide-react";
-import { api, imageUrl, money } from "../frontend/src/services/api";
+import cuisines from "../backend/config/cuisines.json";
+import DishImage from "../frontend/src/components/DishImage/DishImage";
+import { api, money } from "../frontend/src/services/api";
 import "./admin.css";
 
 const sessionKey = "hiccups.staff-session";
@@ -216,6 +218,9 @@ function DishDialog({ dish, close, save, remove }) {
             <label>Category<input name="category" defaultValue={dish?.category || ""} placeholder="e.g. Salad" maxLength={70} required /></label>
             <label>Price (USD)<input name="price" type="number" min=".01" max="10000" step=".01" defaultValue={dish?.price || ""} required /></label>
           </div>
+          <label>Cuisine<select name="cuisine" defaultValue={dish?.cuisine || ""}>
+            <option value="">Unassigned</option>{cuisines.map((item) => <option key={item}>{item}</option>)}
+          </select></label>
           <label className="ops-upload"><span><Upload size={19} /> {dish ? "Replace image (optional)" : "Dish image"}</span>
             <input name="image" type="file" accept="image/png,image/jpeg,image/webp" required={!dish} /><small>PNG, JPG or WebP, up to 5 MB.</small></label>
         </>}
@@ -230,9 +235,11 @@ function DishDialog({ dish, close, save, remove }) {
 function Menu({ menu, save, remove }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
+  const [cuisine, setCuisine] = useState("");
   const [dialog, setDialog] = useState(null);
   const categories = [...new Set(menu.map((dish) => dish.category))].sort();
   const filtered = menu.filter((dish) => (!category || dish.category === category) &&
+    (!cuisine || dish.cuisine === cuisine) &&
     `${dish.name} ${dish.description}`.toLowerCase().includes(search.trim().toLowerCase()));
 
   return <section className="ops-panel">
@@ -242,16 +249,19 @@ function Menu({ menu, save, remove }) {
     </div>
     <div className="ops-filters">
       <label className="ops-search"><Search size={19} /><input type="search" placeholder="Search dishes" aria-label="Search dishes" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+      <select value={cuisine} aria-label="Filter by cuisine" onChange={(event) => setCuisine(event.target.value)}>
+        <option value="">All cuisines</option>{cuisines.map((item) => <option key={item}>{item}</option>)}
+      </select>
       <select value={category} aria-label="Filter by category" onChange={(event) => setCategory(event.target.value)}>
         <option value="">All categories</option>{categories.map((item) => <option key={item}>{item}</option>)}
       </select>
     </div>
     {!filtered.length ? <div className="ops-empty"><Utensils size={24} /><strong>No dishes to show</strong><span>Add a dish or change the filters.</span></div> :
       <div className="ops-table-wrap"><table className="ops-table">
-        <thead><tr><th scope="col">Dish</th><th scope="col">Category</th><th scope="col">Price</th><th scope="col">Actions</th></tr></thead>
+        <thead><tr><th scope="col">Dish</th><th scope="col">Cuisine</th><th scope="col">Category</th><th scope="col">Price</th><th scope="col">Actions</th></tr></thead>
         <tbody>{filtered.map((dish) => <tr key={dish._id}>
-          <td><div className="ops-table-dish"><img src={imageUrl(dish.image)} alt="" loading="lazy" /><strong>{dish.name}</strong></div></td>
-          <td>{dish.category === "Deserts" ? "Desserts" : dish.category}</td><td>{money(dish.price)}</td>
+          <td><div className="ops-table-dish"><DishImage image={dish.image} /><strong>{dish.name}</strong></div></td>
+          <td>{dish.cuisine || "—"}</td><td>{dish.category === "Deserts" ? "Desserts" : dish.category}</td><td>{money(dish.price)}</td>
           <td><div className="ops-row-actions">
             <button type="button" className="ops-icon-button" aria-label={`Edit ${dish.name}`} onClick={() => setDialog({ dish })}><Pencil size={16} /></button>
             <button type="button" className="ops-icon-button delete" aria-label={`Remove ${dish.name}`} onClick={() => setDialog({ dish, deleting: true })}><Trash2 size={16} /></button>

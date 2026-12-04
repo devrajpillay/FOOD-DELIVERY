@@ -1,0 +1,63 @@
+.kitchen-loader {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  box-sizing: border-box;
+  padding: 32px 20px;
+  overflow: hidden;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 38%, #54311d 0%, #2b1c15 47%, #1d1511 88%);
+  color: #fff0de;
+  font-family: Outfit, system-ui, sans-serif;
+}
+.loader-plate {
+  width: clamp(136px, 26vw, 212px);
+  aspect-ratio: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-bottom: 8px;
+}
+.loader-plate span {
+  width: 77%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid #d68f6799;
+  background: #49301f url("../pages/HOME/media/hero.webp") 59% 56% / auto 116% no-repeat;
+  box-shadow: 0 0 0 5px #e8aa7d24, 0 12px 32px #150d09a8;
+}
+.loader-plate::before, .loader-plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid #f5b88b50;
+}
+.loader-plate::before {
+  border-block-color: #ffa16f;
+  border-right-color: transparent;
+  animation: loader-orbit 2.4s linear infinite;
+}
+.loader-plate::after { inset: -7px; border-style: dashed; opacity: .65; }
+.loader-wordmark { font-size: clamp(3rem, 9vw, 5rem); line-height: .94; font-weight: 850; letter-spacing: -.09em; }
+.loader-wordmark span { color: #ff946b; }
+.kitchen-loader p { margin: 0; color: #efcdb6; font-size: 1rem; }
+.loader-track { width: 108px; height: 3px; overflow: hidden; background: #694b3a; border-radius: 99px; margin-top: 4px; }
+.loader-track span { display: block; height: 100%; width: 44%; border-radius: inherit; background: #ff9869; animation: loader-track 1.45s ease-in-out infinite; }
+@keyframes loader-orbit { to { transform: rotate(1turn); } }
+@keyframes loader-track { from { transform: translateX(-100%); } to { transform: translateX(235%); } }
+.menu-loading p { color: var(--muted); margin-bottom: 12px; }
+.menu-skeleton .dish-photo, .menu-skeleton .dish-details span { background: #eddfcf; animation: menu-pulse 1.3s ease-in-out infinite alternate; }
+.menu-skeleton .dish-details { display: grid; gap: 9px; }
+.menu-skeleton .dish-details span { height: 11px; width: 33%; border-radius: 9px; }
+.menu-skeleton .dish-details span:nth-child(2) { height: 16px; width: 72%; }
+.menu-skeleton .dish-details span:last-child { width: 26%; }
+@keyframes menu-pulse { to { opacity: .52; } }
+@media (prefers-reduced-motion: reduce) {
+  .loader-plate::before, .loader-track span, .menu-skeleton .dish-photo, .menu-skeleton .dish-details span { animation: none; }
+  .loader-track span { width: 100%; }
+}

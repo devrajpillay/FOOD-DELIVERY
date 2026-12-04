@@ -66,7 +66,7 @@
 .ops-table tr:last-child td { border-bottom: 0; }
 .ops-table td > span:not(.ops-status) { display: block; overflow-wrap: anywhere; color: var(--ops-muted); font-size: .88rem; }
 .ops-table-dish, .ops-row-actions { display: flex; align-items: center; gap: 7px; }
-.ops-table-dish img { width: 47px; height: 39px; border-radius: 6px; background: var(--ops-bg); object-fit: cover; }
+.ops-table-dish :is(img, .missing-photo) { width: 47px; height: 39px; border-radius: 6px; background: var(--ops-bg); object-fit: cover; }
 .ops-icon-button { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--ops-line); color: var(--ops-ink); background: var(--ops-paper); }
 .ops-icon-button.delete:hover { background: #f9e8e5; color: #982e26; }
 .ops-order-details { color: var(--ops-muted); font-size: .87rem; margin-top: 4px; }
@@ -87,6 +87,7 @@
 .ops-dialog label, .ops-login label { display: grid; gap: 5px; font-size: .98rem; font-weight: 630; }
 .ops-dialog input, .ops-dialog textarea, .ops-login input { font-size: 1rem; color: var(--ops-ink); border: 1px solid #d5dccf; border-radius: 8px; width: 100%; padding: 9px 10px; background: #fff; min-height: 43px; }
 .ops-dialog textarea { resize: vertical; }
+.ops-dialog select { width: 100%; min-height: 43px; }
 .ops-field-pair { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
 .ops-upload { border: 1px dashed #ccd6c7; border-radius: 8px; padding: 9px; }
 .ops-upload > span { display: flex; gap: 6px; align-items: center; }

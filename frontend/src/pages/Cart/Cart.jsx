@@ -2,7 +2,8 @@ import { useContext } from "react";
 import { Link } from "react-router-dom";
 import { Minus, Plus, ShoppingBag } from "lucide-react";
 import { StoreContext } from "../../context/StoreContext";
-import { imageUrl, money } from "../../services/api";
+import DishImage from "../../components/DishImage/DishImage";
+import { money } from "../../services/api";
 import "./Cart.css";
 
 export function BasketTotals({ subtotal }) {
@@ -26,7 +27,7 @@ export default function Cart() {
           <div className="flow-layout">
             <div className="flow-card basket-list">
               {basket.map((dish) => <article className="basket-row" key={dish._id}>
-                <img src={imageUrl(dish.image)} alt="" />
+                <DishImage image={dish.image} />
                 <div><h2>{dish.name}</h2><p>{money(dish.price)} each</p></div>
                 <div className="dish-controls has-quantity">
                   <button type="button" aria-label={`Remove one ${dish.name}`} onClick={() => removeFromCart(dish._id)}><Minus size={16} /></button>

@@ -1,41 +1,53 @@
 import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDown, ChefHat, Flame, ScanLine, Search, ShoppingBag, Sparkles, Utensils, X } from "lucide-react";
+import { ArrowDown, Check, ChefHat, Flame, ScanLine, Search, ShoppingBag, Sparkles, Utensils, X } from "lucide-react";
 import gsap from "gsap";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { StoreContext } from "../../context/StoreContext";
 import { menu_list } from "../../assets/menuCategories";
+import { MenuLoading } from "../../components/LoadingScreen/LoadingScreen";
+import DishImage from "../../components/DishImage/DishImage";
+import cuisineNames from "../../../../backend/config/cuisines.json";
+import savedCatalog from "../../../../backend/scripts/menu.json";
 import FoodItem from "../../components/FoodItem/FoodItem";
 import heroImage from "./media/hero.webp";
 import cuisineImage from "./media/cuisine.webp";
 import "./HOME.css";
 
 const HeroMotion = lazy(() => import("./HeroMotion"));
-const featured = ["Peri Peri Rolls", "Greek salad", "Chicken Sandwich", "Ripple Ice Cream"].map((name) => name.toLowerCase());
+const cuisineFeatures = cuisineNames.map((name) => ({
+  name,
+  featured: savedCatalog.find(({ cuisine, image }) => cuisine === name && image.startsWith("cuisine-")),
+}));
+const featured = [...cuisineFeatures.map(({ featured: dish }) => dish.name), "Peri Peri Rolls", "Greek salad"]
+  .map((name) => name.toLowerCase());
 const categoryLabel = (category) => category === "Deserts" ? "Desserts" : category;
 const firstPage = 8;
+const savedDishes = savedCatalog.map((dish) => ({ ...dish, _id: dish.image }));
 
 export default function Home() {
   const root = useRef(null);
   const searchInput = useRef(null);
+  const [cuisine, setCuisine] = useState("");
   const [category, setCategory] = useState("All");
   const [search, setSearch] = useState("");
   const [limit, setLimit] = useState(firstPage);
   const { food_list, menuState, fetchMenu, cartError } = useContext(StoreContext);
-  const categories = useMemo(() => [...new Set([
-    ...menu_list.map(({ menu_name }) => menu_name), ...food_list.map((dish) => dish.category),
-  ])], [food_list]);
+  const savedOnly = Boolean(menuState.error) || (!menuState.loading && !food_list.length);
+  const dishes = savedOnly ? savedDishes : food_list;
+  const cuisineDishes = useMemo(() => dishes.filter((dish) => !cuisine || dish.cuisine === cuisine), [dishes, cuisine]);
+  const categories = useMemo(() => [...new Set(cuisineDishes.map((dish) => dish.category))], [cuisineDishes]);
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
-    const dishes = food_list.filter((dish) => (
+    const matches = cuisineDishes.filter((dish) => (
       (category === "All" || category === dish.category) &&
-      (!query || `${dish.name} ${categoryLabel(dish.category)} ${dish.description}`.toLowerCase().includes(query))
+      (!query || `${dish.name} ${categoryLabel(dish.category)} ${dish.cuisine || ""} ${dish.description || ""}`.toLowerCase().includes(query))
     ));
-    if (category !== "All" || query) return dishes;
-    const picks = featured.flatMap((name) => dishes.find((dish) => dish.name.toLowerCase() === name) || []);
-    return [...picks, ...dishes.filter((dish) => !picks.includes(dish))];
-  }, [category, food_list, search]);
+    if (category !== "All" || query) return matches;
+    const picks = featured.flatMap((name) => matches.find((dish) => dish.name.toLowerCase() === name) || []);
+    return [...picks, ...matches.filter((dish) => !picks.includes(dish))];
+  }, [category, cuisineDishes, search]);
 
   useEffect(() => {
     const media = gsap.matchMedia();
@@ -74,6 +86,12 @@ export default function Home() {
     return () => media.revert();
   }, []);
 
+  function chooseCuisine(next) {
+    setCuisine(next);
+    setCategory("All");
+    setLimit(firstPage);
+  }
+
   function chooseCategory(next) {
     setCategory(next);
     setLimit(firstPage);
@@ -83,7 +101,7 @@ export default function Home() {
     <div className="home-page" ref={root}>
       <section className="home-hero" aria-labelledby="hero-title">
         <div className="hero-visual">
-          <img className="hero-image" src={heroImage} alt="A bowl of rice and curry with fresh coriander" fetchPriority="high" />
+          <img className="hero-image" src={heroImage} alt="A bowl of rice and curry with fresh coriander" fetchpriority="high" />
           <div className="hero-orbit" aria-hidden="true" />
           <Suspense fallback={null}><HeroMotion /></Suspense>
         </div>
@@ -110,8 +128,24 @@ export default function Home() {
             {search && <button type="button" aria-label="Clear search" onClick={() => { setSearch(""); searchInput.current?.focus(); }}><X size={17} /></button>}
           </div>
         </div>
+        <div className="cuisine-picker" aria-labelledby="cuisine-picker-title">
+          <div className="cuisine-picker-heading">
+            <h3 id="cuisine-picker-title">Explore by cuisine</h3>
+            <button className="cuisine-reset" type="button" aria-pressed={!cuisine} aria-controls="menu-results" onClick={() => chooseCuisine("")}>All cuisines</button>
+          </div>
+          <div className="cuisine-picker-grid">
+            {cuisineFeatures.map(({ name, featured: dish }) => (
+              <button className="cuisine-tile" key={name} type="button" aria-label={name} aria-pressed={cuisine === name} aria-controls="menu-results"
+                onClick={() => chooseCuisine(cuisine === name ? "" : name)}>
+                <DishImage image={dish.image} />
+                {cuisine === name && <span className="cuisine-tile-check"><Check size={15} aria-hidden="true" /></span>}
+                <span className="cuisine-tile-label"><strong>{name}</strong><small>{dish.name}</small></span>
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="menu-categories" aria-label="Filter by category">
-          <button type="button" aria-pressed={category === "All"} onClick={() => chooseCategory("All")}><Utensils size={19} /> All dishes</button>
+          <button type="button" aria-pressed={category === "All"} onClick={() => chooseCategory("All")}><Utensils size={19} /> {cuisine ? "All categories" : "All dishes"}</button>
           {categories.map((name) => {
             const thumbnail = menu_list.find(({ menu_name }) => menu_name === name)?.menu_image;
             return <button type="button" key={name} aria-pressed={category === name} onClick={() => chooseCategory(name)}>
@@ -120,15 +154,21 @@ export default function Home() {
           })}
         </div>
         {cartError && <p className="notice menu-cart-error" role="alert">{cartError}</p>}
-        <div className="menu-results" aria-live="polite">
-          {menuState.loading ? <p role="status">Loading the menu…</p> :
-            menuState.error ? <div className="notice" role="alert">{menuState.error} <button className="text-button" type="button" onClick={fetchMenu}>Retry</button></div> :
-            !filtered.length ? <p>{search || category !== "All" ? "No dishes match those filters." : "The kitchen hasn’t published any dishes yet."}</p> :
-            <>
-              <div className="menu-results-heading"><h3>{category === "All" && !search ? "Popular picks" : "Dishes"}</h3><span>{filtered.length} {filtered.length === 1 ? "dish" : "dishes"}</span></div>
-              <div className="dish-grid">{filtered.slice(0, limit).map((dish) => <FoodItem key={dish._id} dish={dish} />)}</div>
+        <div className="menu-results" id="menu-results" aria-busy={menuState.loading}>
+          {menuState.loading ? <MenuLoading /> : <>
+            {savedOnly && <div className="notice menu-preview">
+              <p><strong>Saved menu photos.</strong> {menuState.error ? "The live menu is temporarily unavailable." : "The kitchen hasn’t published a live menu yet."} Ordering is unavailable.</p>
+              <button className="text-button" type="button" onClick={fetchMenu}>Retry live menu</button>
+            </div>}
+            {!filtered.length ? <p role="status">No dishes match those filters.</p> : <>
+              <div className="menu-results-heading">
+                <h3>{cuisine ? `${cuisine} dishes` : savedOnly ? "Saved dishes" : category === "All" && !search ? "Popular picks" : "Dishes"}</h3>
+                <span role="status">{`${filtered.length} ${filtered.length === 1 ? "dish" : "dishes"}`}</span>
+              </div>
+              <div className="dish-grid">{filtered.slice(0, limit).map((dish) => <FoodItem key={dish._id} dish={dish} canOrder={!savedOnly} />)}</div>
               {filtered.length > limit && <button className="soft-action more-dishes" type="button" onClick={() => setLimit((value) => value + firstPage)}>Show more dishes</button>}
             </>}
+          </>}
         </div>
       </section>
 

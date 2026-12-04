@@ -14,13 +14,13 @@ cp backend/.env.example backend/.env
 
 Set `JWT_SECRET` in `backend/.env` to a fresh random value of at least 32 characters. Generate one with `node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"`. Point `MONGO_URI` at your MongoDB instance or set `LOCAL_MONGO=1` to use the bundled development launcher. It downloads MongoDB on first use and keeps its data in `backend/.local/mongo`.
 
-To load the 32 bundled dishes into an empty catalog and provision a staff account, enter your own admin credentials in the command below. Run setup before starting the backend when using `LOCAL_MONGO=1`.
+To load the bundled dishes into an empty catalog and provision a staff account, enter your own admin credentials in the command below. Run setup before starting the backend when using `LOCAL_MONGO=1`.
 
 ```sh
 ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD='replace-with-your-password' npm --prefix backend run setup -- --seed
 ```
 
-For a seed-only setup, omit the admin variables. To reset an existing administrator’s password, supply the credentials again and use `--reset-admin-password`. Choose an email that hasn’t already been registered as a customer.
+For a seed-only setup, omit the admin variables. To add the six cuisine dishes to an existing menu, run `npm --prefix backend run setup -- --add-cuisines`. This preserves existing dishes and prices. To reset an existing administrator’s password, supply the credentials again and use `--reset-admin-password`. Choose an email that hasn’t already been registered as a customer.
 
 Build and start the complete app:
 

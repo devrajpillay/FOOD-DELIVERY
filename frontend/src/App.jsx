@@ -6,6 +6,7 @@ import Cart from "./pages/Cart/Cart";
 import PlaceOrder from "./pages/PlaceOrder/PlaceOrder";
 import Footer from "./components/Footer/Footer";
 import LoginPopup from "./components/LoginPopup/LoginPopup";
+import LoadingScreen from "./components/LoadingScreen/LoadingScreen";
 import MyOrders from "./pages/MyOrders/MyOrders";
 import { StoreContext } from "./context/StoreContext";
 import "./App.css";
@@ -52,7 +53,7 @@ function Storefront() {
 
 export default function App() {
   return (
-    <Suspense fallback={<p className="route-loading" role="status">Loading Hiccups…</p>}>
+    <Suspense fallback={<LoadingScreen />}>
       <Routes>
         <Route path="/admin/*" element={<Admin />} />
         <Route path="/admin-login" element={<Navigate to="/admin" replace />} />

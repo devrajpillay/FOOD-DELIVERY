@@ -5,10 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f9f6ef" />
     <meta name="description" content="Explore the Hiccups menu and order your next favorite meal." />
+    <link rel="stylesheet" href="/src/styles/loading.css" />
     <title>Hiccups — Good food. Good mood.</title>
   </head>
-  <body>
-    <div id="root"></div>
+  <body style="margin: 0">
+    <div id="root">
+      <div class="kitchen-loader" role="status">
+        <div class="loader-plate" aria-hidden="true"><span></span></div>
+        <div class="loader-wordmark" aria-hidden="true">hiccups<span>.</span></div>
+        <p>Getting the kitchen ready…</p>
+        <div class="loader-track" aria-hidden="true"><span></span></div>
+      </div>
+    </div>
+    <noscript>Enable JavaScript to open the Hiccups menu.</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
