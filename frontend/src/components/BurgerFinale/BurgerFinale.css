@@ -1,0 +1,105 @@
+.burger-finale { margin-block: clamp(34px, 6vw, 80px); }
+.burger-finale-card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 44% minmax(0, 56%);
+  align-items: center;
+  min-height: clamp(385px, 43vw, 565px);
+  overflow: hidden;
+  border: 1px solid #574131;
+  border-radius: 26px;
+  background: radial-gradient(ellipse at 73% 52%, #64402b 0, #38251c 37%, #211813 74%);
+  color: #fff4e6;
+}
+.burger-copy { z-index: 2; padding: clamp(24px, 5.2vw, 74px); padding-inline-end: 0; }
+.burger-copy h2 {
+  margin: 0;
+  font-size: clamp(2.65rem, 5.5vw, 6.15rem);
+  line-height: .98;
+  letter-spacing: -.073em;
+  font-weight: 760;
+}
+.burger-copy h2 em {
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 600;
+  color: #ff9f74;
+  letter-spacing: -.071em;
+}
+.burger-copy > p { margin-block: 16px 24px; max-width: 29ch; color: #ead5c3; font-size: clamp(1rem, 1.55vw, 1.15rem); line-height: 1.5; }
+.burger-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.burger-actions .primary-action { white-space: nowrap; padding-inline: 17px; }
+.burger-replay {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  gap: 7px;
+  padding: 0 13px;
+  background: #2c1c168c;
+  color: #fff4e6;
+  border: 1px solid #d99d796e;
+  border-radius: 99px;
+  font-size: .95rem;
+  font-weight: 650;
+  transition: border-color .2s, background .2s;
+}
+.burger-replay:hover { border-color: #f0a782; background: #563424; }
+.burger-finale :focus-visible { outline-color: #ffc4a4; }
+.burger-stage { display: grid; place-items: center; min-width: 0; padding: 6px 12px 6px 0; }
+.burger-art { width: min(100%, 570px); aspect-ratio: 1.12; position: relative; isolation: isolate; perspective: 850px; }
+.burger-glow {
+  position: absolute;
+  inset: 10% 2%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, #ff9f526e, #dc754032 42%, transparent 68%);
+}
+.burger-ring, .burger-ripple {
+  position: absolute;
+  width: 78%;
+  height: 70%;
+  top: 15%;
+  left: 11%;
+  border: 1px solid #f2a97450;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: rotate(-15deg);
+}
+.burger-ring::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px dashed #ffb57a30;
+  border-radius: inherit;
+}
+.burger-ripple { border-color: #ffb988; opacity: 0; }
+.burger-stack {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 14px 16px #1208059e);
+  transform-origin: 50% 58%;
+}
+.burger-layer { position: absolute; left: 50%; transform: translate(-50%, -50%); }
+.burger-layer img { display: block; width: 100%; height: auto; }
+.burger-spark {
+  position: absolute;
+  z-index: 2;
+  top: 52%;
+  left: 50%;
+  width: var(--spark-size);
+  height: calc(var(--spark-size) * .58);
+  border-radius: 999px;
+  background: var(--spark-color);
+  rotate: var(--spark-angle);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (max-width: 730px) {
+  .burger-finale-card { grid-template-columns: minmax(0, 1fr); border-radius: 22px; background: radial-gradient(ellipse at 52% 30%, #654129, #34231a 48%, #211813 80%); }
+  .burger-stage { grid-row: 1; padding: 4px 8px 0; }
+  .burger-art { width: min(100%, 435px); }
+  .burger-copy { padding: 0 20px 23px; }
+  .burger-copy h2 br { display: none; }
+  .burger-copy h2 em { display: block; }
+  .burger-copy > p { margin-block: 10px 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .burger-replay { display: none; } }

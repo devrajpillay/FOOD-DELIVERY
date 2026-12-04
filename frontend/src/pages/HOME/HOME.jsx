@@ -10,6 +10,7 @@ import { MenuLoading } from "../../components/LoadingScreen/LoadingScreen";
 import DishImage from "../../components/DishImage/DishImage";
 import cuisineNames from "../../../../backend/config/cuisines.json";
 import savedCatalog from "../../../../backend/scripts/menu.json";
+import BurgerFinale from "../../components/BurgerFinale/BurgerFinale";
 import FoodItem from "../../components/FoodItem/FoodItem";
 import heroImage from "./media/hero.webp";
 import cuisineImage from "./media/cuisine.webp";
@@ -182,6 +183,8 @@ export default function Home() {
           <div><p className="section-kicker"><Sparkles size={16} /> MEAL SCANNER</p><h2>What’s on your plate?</h2><p>Use a photo to get an estimate of the nutrients in your meal.</p><Link className="soft-action" to="/scan">Open meal scanner</Link></div>
         </article>
       </section>
+
+      <BurgerFinale onBrowse={() => { chooseCuisine("American"); setSearch(""); }} />
     </div>
   );
 }
